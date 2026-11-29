@@ -26,6 +26,33 @@ TavernAI solves this with **built-in, whole-card translation** — it's a first-
 
 > **The card can be in any language — what matters is the language *you* speak.** A Spanish, Japanese, Korean or German player can play an English-written character perfectly, in their own language, with no setup wall.
 
+### 🚀 Fast deployment — download and it just works
+
+No Node ecosystem, no build step, no `npm install`, no Docker. TavernAI is **pure PHP + MySQL with zero Composer dependencies**:
+
+- **Download and it just works.** Drop the folder into your web root (or run `php -S 0.0.0.0:8989 -t .`) and open `install.php` — the database, tables and a default account are created for you in one click. No manual schema setup.
+- **Nothing to configure by default.** Sensible defaults out of the box; you only touch `.env` if your MySQL isn't on `127.0.0.1:3306`.
+- **No build chain, no lockfiles, no node_modules.** The backend is plain PHP + a few lines of cURL — edit a file and it takes effect immediately. No bundler, no cache to bust, no "why did my change not apply".
+- **Runs on a single machine, local or LAN.** Point it at your local llama.cpp / vLLM / Ollama and you're chatting in seconds.
+
+> In short: **the fastest path from "download" to "in character"** — clone, one command, go.
+
+### ✅ A complete feature release — not a stripped-down demo
+
+This isn't a read-only demo or a work in progress — it's a **feature-complete, day-to-day usable** version. Everything below is **built and working** (not a roadmap):
+
+- **Character cards**: SillyTavern V2/V3 import/export (JSON + embedded PNG), bulk import, favorites, multi-image
+- **Chat**: SSE token streaming, edit / delete messages, Swipe re-roll (multi-version switch)
+- **Group chat**: multiple characters on stage, turn-based or random speaker
+- **World book**: keyword-triggered + always-on injection, bound to a character or global
+- **Memory**: Persona injection + auto conversation summarization (long-term memory) + key memories (manual / AI-extracted)
+- **Local models**: OpenAI-compatible (llama.cpp / vLLM / OpenRouter / OpenAI) + native Ollama, with backend auto-detection
+- **Card translation**: whole-card one-click translation into any language (local model, formatting preserved)
+- **UI**: 6 scene themes, custom background, resizable modals, **bilingual EN / 中文** one-tap switch
+- **Multi-user**: register / login / change password
+
+> The feature set is complete out of the box — this is the real thing.
+
 ### Why TavernAI
 
 If you've run SillyTavern or Character Factory, you've probably hit the same kind of friction. TavernAI is **not** "another ST clone" — it's redesigned for the **local-model + light-deployment** scenario:
@@ -144,6 +171,33 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 | 同一张卡翻两遍就翻乱了 | 每张卡带 `native_lang` 标记，翻过即**去重、不会再翻乱** |
 
 > **卡片是什么语言不重要，你说什么语言才重要。** 一个说西班牙语 / 日语 / 韩语 / 德语的玩家，照样能用母语完美扮演一张英文角色卡，没有"语言墙"。
+
+### 🚀 快速部署 —— 下载下来立刻可用，无需配置
+
+没有 Node 生态、没有构建步骤、没有 `npm install`、没有 Docker。TavernAI 就是**纯 PHP + MySQL，零 Composer 依赖**：
+
+- **下载即用。** 把文件夹丢进 Web 根目录（或直接 `php -S 0.0.0.0:8989 -t .`），打开 `install.php` —— 数据库、表、默认账号**一键全自动建好**，不用你手动建库建表。
+- **默认零配置。** 开箱就有合理默认值，只有当你的 MySQL 不在 `127.0.0.1:3306` 时才需要碰一下 `.env`。
+- **没有构建链、没有锁文件、没有 node_modules。** 后端就是纯 PHP + 几行 cURL —— 改一个文件立刻生效，不用打包、不用清缓存、不用纠结"为什么改动没生效"。
+- **单机即可跑，本地或局域网都行。** 接上你本地的 llama.cpp / vLLM / Ollama，几秒就能开聊。
+
+> 一句话：**从"下载"到"入戏"最快的路** —— 克隆、一条命令、开聊。
+
+### ✅ 完整功能版本，不是阉割版 / 半成品
+
+这不是个只能看不能用的 demo，而是一个**功能完整、可日常使用**的版本，下面列的都是已经做好、能直接跑的东西（不是 roadmap）：
+
+- **角色卡**：SillyTavern V2/V3 导入导出（JSON + PNG 内嵌卡）、批量导入、收藏、多图
+- **聊天**：SSE 流式逐字、消息编辑删除、Swipe 重 roll 多版本切换
+- **群聊**：多角色同场、轮流 / 随机发言
+- **世界书**：关键词触发 + 常驻注入、绑定单角色或全局
+- **记忆**：Persona 注入 + 对话自动摘要（长期记忆）+ 关键记忆手动 / AI 提取
+- **本地模型**：OpenAI 兼容（llama.cpp / vLLM / OpenRouter / OpenAI）+ Ollama 原生，自动探测后端
+- **卡片翻译**：整卡一键翻译成任意语言（本地模型，保留格式）
+- **UI**：6 种场景主题、自定义背景、弹窗拖拽调大小、**中英双语**一键切换
+- **多用户**：注册 / 登录 / 改密
+
+> 功能主体已完善，开箱即是完整版。
 
 ### 为什么选它（Why TavernAI）
 
