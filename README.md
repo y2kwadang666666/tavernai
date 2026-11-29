@@ -68,6 +68,11 @@ Most roleplay UIs forget everything the moment the context window fills up — d
 
 > The point is **long, coherent, ongoing relationships** — the character remembers who you are, what you've done, and what you promised, across hundreds of messages. That's the difference between a "chat" and a "story you can live in for a long time."
 
+| Story Recap (剧情回顾 / auto-summary) | Chat Memory (对话记忆 / key facts) |
+|---|---|
+| ![Story Recap — summarizing and saving to long-term memory](assets/screenshots/story-recap.png) | ![Chat Memory — AI-extracted key facts](assets/screenshots/chat-memory.jpg) |
+| One click reads the whole story and produces a summary that is **saved to long-term memory** and referenced by future chats | Durable facts (who the character really is, alliances, promises, settings) are **AI-extracted** and injected into every reply so the character never forgets them |
+
 ### 🎭 Ensemble / mixed-roleplay — the "Guan Gong vs. Qin Qiong" effect
 
 Drop **several characters from completely different worlds into one conversation** and watch the friction. TavernAI's group chat loads **every member's full character card** (description / personality / scenario) into the prompt and, each turn, makes **only one of them speak** — with a hard rule that it stays in its own voice and never speaks for the others or the user.
@@ -287,6 +292,11 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 | **关键记忆（对话记忆）** | 你钉住的持久事实——手动或 **AI 自动提取**——存库后注入为"已确立事实（人物关系、事件、约定、设定）"，并带一条明确规则：**人物不会忘记它们** | 关键剧情（角色真实身份、达成的约定、谁是盟友）**永远不会丢**，不管聊多长 |
 
 > 重点是**长期、连贯、持续的关系**——角色记得你是谁、你做过什么、你承诺过什么，跨几百条消息都不忘。这才是"聊天"和"能长期生活在其中的故事"的区别。
+
+| 剧情回顾（Story Recap / 自动摘要） | 对话记忆（Chat Memory / 关键事实） |
+|---|---|
+| ![剧情回顾 —— 读取并摘要后存入长期记忆](assets/screenshots/story-recap.png) | ![对话记忆 —— AI 提取的关键事实](assets/screenshots/chat-memory.jpg) |
+| 一键读取整段故事并生成摘要，**存入长期记忆**，供后续对话引用 | 持久事实（角色真实身份、结盟、约定、设定）由 **AI 自动提取**，每轮回复都注入，角色不会忘记 |
 
 ### 🎭 团队混聊 —— 「关公战秦琼」的错位感
 
