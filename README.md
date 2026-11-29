@@ -1,13 +1,121 @@
-# 🍺 TavernAI — 自托管角色扮演酒馆（PHP + MySQL）
+# 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-> 中文 · [English](README.en.md)
+> A self-hosted, tavern-style AI roleplay chat site — character cards, group chat, world book, long-term memory, local-model backends.
+> **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
+
+[English](#english) · [中文](#中文)
+
+---
+
+## English
+
+A self-hosted, tavern-style AI roleplay chat site, drawing on the core gameplay of Character Tavern / SillyTavern. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
+
+### Why TavernAI
+
+If you've run SillyTavern or Character Factory, you've probably hit the same kind of friction. TavernAI is **not** "another ST clone" — it's redesigned for the **local-model + light-deployment** scenario:
+
+| Pain point | Heavyweight tools (ST / CF) | What TavernAI does |
+|---|---|---|
+| **Heavy install** | Node.js + a wall of npm deps; setting it up eats half an hour, upgrades are a minefield | **Pure PHP + MySQL, zero Composer deps.** If you have PHP, you can run it — `php -S` one-liner starts the server, clone & go |
+| **Memory / maintenance** | Full JS front + back, many processes, high footprint; tweaking logic requires knowing React | Backend is just PHP + a few lines of cURL. Logic is transparent, **no build chain** — edit and it takes effect immediately |
+| **Backend picky** | Mostly aimed at OpenAI / cloud APIs; local backends unevenly supported | **Auto-detects** the backend type (vLLM / Ollama / llama.cpp / OpenAI), and shows you model list, context limit, and speculative-decoding support at a glance |
+| **Context-limit 400** | Long conversations just error out; you truncate by hand | **Auto-trims context** before the request (keeps system + most recent turns), honoring `max_model_len` — long chats stop crashing |
+| **Local-model features** | Inconsistent support for reasoning / streaming / speculative decoding | Passes through `reasoning`, true SSE token streaming, detects MTP speculative decoding and adjusts sampling params accordingly |
+| **Multi-user** | Usually a single-user local tool | **Built-in accounts** — share one backend across several people, each with their own cards and chats |
+| **UI language** | English-first; Chinese is a patch | **Native EN / 中文**, one global toggle top-right, plus **one-click translation of character cards** into any target language |
+| **Language wall** | Most cards are written in English; if you can't read them you translate by hand or rebuild the card | **Whole-card translation**: the entire card is translated into your language while **keeping `{{char}}` placeholders, action markers, markdown and line breaks** intact. Runs on your **local model** — no paid API, no network needed |
+
+In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self-hosted web app built for local models** — you don't drag in a Node ecosystem, and you can plug your local llama.cpp / vLLM / Ollama without touching a line of code.
+
+### Features
+
+| Module | What it does |
+|---|---|
+| Character cards | Create / edit / delete / favorite; **SillyTavern V2/V3 import & export (JSON + embedded PNG)**; PNG cards auto-set as avatar / cover |
+| Bulk import | One-line CLI import of a whole directory: `php import_cards.php "path/to/cards" <user_id>` (auto-dedup) |
+| Chat | **SSE token-by-token streaming**, edit / delete messages, **re-roll (Swipe version switch ◀▶)** |
+| AI backends | Switch anytime: **OpenAI-compatible** (llama.cpp server / vLLM / OpenRouter / OpenAI…), **native Ollama**; auto-detect backend type, one-click fetch model list |
+| Group chat | Multiple characters on stage, turn-based or random speaker, each staying in its own card |
+| World book | Keyword-triggered + always-on injection, bind to a single character or global |
+| Memory | User Persona injection + **auto conversation summarization (long-term memory)** + 📌 key memories (manual / AI-extracted); recent dialogue always takes priority |
+| Card translation | **Whole-card one-click translation** into a target language (default ZH-CN, set by language name or code page), preserves placeholders & formatting, runs on the local model |
+| UI | Tavern-style dark theme + **6 hand-drawn scene themes** (tavern / bedroom / hotel / office / forest / city) + custom background, resizable modals, responsive layout |
+| UI language | **Bilingual EN / 中文**, one global toggle top-right (cookie-persisted) |
+| Accounts | Register / login, change password from settings |
+
+### Installation
+
+**Requirements**
+- PHP ≥ 8.0 with extensions: `pdo_mysql`, `curl`, `mbstring`, `openssl`
+- MySQL 5.7+ / 8.x (utf8mb4)
+- One reachable LLM backend (local llama.cpp / vLLM / Ollama, or any OpenAI-compatible API)
+
+**Step 1 — Configure**
+```bash
+cp .env.example .env
+# edit .env and fill in your DB_HOST / DB_PORT / DB_USER / DB_PASS
+```
+
+**Step 2 — Deploy** — drop the whole `tavern/` folder into your web root, or use PHP's built-in server:
+```bash
+php -S 0.0.0.0:8989 -t .
+```
+
+**Step 3 — Initialize** — open `http://<host>:<port>/install.php`; when everything is green, click "Enter the Tavern" and log in with the default `admin / admin123`.
+
+> ⚠️ **Security note:** after install, **delete `install.php`** and change the default password.
+
+### Connect an AI backend (Settings page)
+
+| Backend | What to put in the API field | Example |
+|---|---|---|
+| llama.cpp server | `http://IP:port` (auto-appends `/v1/chat/completions`) | `http://127.0.0.1:8088` |
+| vLLM | Same as OpenAI-compatible, use the `/v1` URL | `http://127.0.0.1:8085` |
+| Ollama | Choose "Ollama native" backend | `http://127.0.0.1:11434` |
+| OpenRouter / OpenAI | Choose "OpenAI-compatible", add your key | `https://openrouter.ai/api` |
+
+After filling it in, click "Fetch list" to pull the backend's available models. The Settings page **auto-detects the backend type** (vLLM / Ollama / llama.cpp / OpenAI) and shows the context limit and other info.
+
+### Card translation (solving the "language wall")
+
+A lot of character cards are written in English, and not being able to read them stalls the experience; conversely, if you write in Chinese but want to play a character who speaks German / French / Japanese, you need the card content switched into that language. TavernAI makes this a first-class action:
+
+- **Whole-card translation, not line-by-line**: it hands the model all fields at once — `name / description / personality / scenario / first_message / example_dialogue / creator_notes / alternate_greetings` — and **preserves `{{user}}` / `{{char}}` placeholders, `*action*` markers, quotes, markdown and line breaks**, with a one-to-one JSON structure, so the character setup is not broken after translation.
+- **Free choice of target language**: default is `ZH-CN`; enter a language name (e.g. `Japanese`, `Français`) or a code page (`ja`, `fr`) in settings.
+- **Runs on the local model, no cost, no network**: translation uses the same AI backend you configured.
+- **Native-card dedup**: each card carries a `native_lang` marker; once translated to a language, clicking again skips it automatically.
+
+In one line: **it doesn't matter what language the card is in — what matters is the language you speak.**
+
+### Project layout
+
+```
+tavern/
+├── index.php          # entry (routes to cn/en page by language cookie)
+├── cn-page.php        # Chinese UI
+├── en-page.php        # English UI
+├── api.php            # REST + SSE single-entry router
+├── install.php        # one-click install (create schema + default account)
+├── config.php         # config loader (reads .env)
+├── .env.example       # config template
+├── import_cards.php   # bulk import cards (CLI)
+├── batch_translate.php# bulk translate (CLI)
+├── lib/               # db / auth / llm / prompt / character
+├── assets/            # style.css, app.js, app-en.js, themes/
+└── uploads/           # avatar storage (.gitkeep placeholder)
+```
+
+**Database tables**: `users`, `settings`, `characters`, `chats`, `messages`, `worldinfo`, `char_images`, `memories`.
+
+---
+
+## 中文
 
 一套自托管的「酒馆类」AI 角色扮演聊天站，参考 Character Tavern / SillyTavern 的核心玩法。
 **纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
 
----
-
-## 为什么选它（Why TavernAI）
+### 为什么选它（Why TavernAI）
 
 如果你跑过 SillyTavern 或 Character Factory，大概都遇到过这几类头疼事。TavernAI 不是"又一个 ST 复刻"，它针对**本地模型 + 轻部署**这个场景重新设计：
 
@@ -18,63 +126,44 @@
 | **后端挑人** | 主要面向 OpenAI/云端 API，本地后端支持参差 | **自动探测**后端类型（vLLM / Ollama / llama.cpp / OpenAI），拉模型列表、上下文上限、投机解码能力一目了然 |
 | **上下文超限 400** | 长对话直接报错，要手动截断 | 请求前**自动裁剪上下文**（保留 system + 最近消息），适配 `max_model_len`，长对话不再崩 |
 | **本地模型特性** | 对推理 / 流式 / 投机解码支持不一 | 透传 `reasoning`、SSE 逐字流式、识别 MTP 投机解码并自动调整采样参数 |
-| **多用户** | 多为单用户本地工具 | **内置账号系统**，多人共用一套后端、各自角色卡与会话，适合小团队 / 家庭共享一台机器 |
+| **多用户** | 多为单用户本地工具 | **内置账号系统**，多人共用一套后端、各自角色卡与会话 |
 | **界面语言** | 英文为主，汉化靠打补丁 | **原生中英双语**，右上角全局一键切换，角色卡还能**一键翻译成任意目标语言** |
-| **语言墙** | 角色卡多为英文，看不懂就要自己逐句翻 / 重做卡 | **整卡一键翻译**：把卡片全文翻成你的语言，**保留 `{{char}}` 占位符、动作格式、markdown、换行**，不破坏角色设定；翻译走**本地模型**不花钱不联网 |
+| **语言墙** | 角色卡多为英文，看不懂就要逐句翻 / 重做卡 | **整卡一键翻译**：保留 `{{char}}` 占位符、动作格式、markdown、换行，不破坏角色设定；走**本地模型**不花钱不联网 |
 
 一句话：**TavernAI 把"酒馆"做成了一个轻量、透明、为本地模型而生的自托管 Web 应用**——你不用为它装一个 Node 生态，也不用改代码就能接上你本地的 llama.cpp / vLLM / Ollama。
 
----
-
-## ✨ 功能总览
+### 功能总览
 
 | 模块 | 功能 |
 |---|---|
 | 角色卡 | 新建 / 编辑 / 删除 / 收藏，**SillyTavern V2/V3 卡片导入导出（JSON + PNG 内嵌卡）**，PNG 卡自动设为头像 / 封面 |
 | 批量导入 | 命令行一键导入整个目录：`php import_cards.php "path/to/cards" <user_id>`（自动去重） |
 | 聊天 | **SSE 流式逐字输出**、消息编辑 / 删除、**重 roll（Swipe 多版本切换 ◀▶）** |
-| AI 后端 | 多后端随时切换：**OpenAI 兼容**（llama.cpp server / vLLM / OpenRouter / OpenAI…）、**Ollama 原生**，自动探测后端类型，一键拉取模型列表 |
+| AI 后端 | 多后端随时切换：**OpenAI 兼容**（llama.cpp / vLLM / OpenRouter / OpenAI…）、**Ollama 原生**，自动探测后端类型，一键拉取模型列表 |
 | 群聊 | 多角色同场，轮流 / 随机发言，各角色按自己的卡片扮演 |
 | 世界书 | 关键词触发 + 常驻注入，支持绑定单角色或全局 |
-| 记忆 | 用户 Persona 注入 + **对话自动摘要（长期记忆）** + 📌 关键记忆（手动 / AI 提取），最新对话始终优先、不劫持剧情 |
-| 卡片翻译 | 角色卡**整卡一键翻译**成目标语言（默认 ZH-CN，填语言名 / 代码页即可），保留占位符与格式，走本地模型；详见下方「卡片翻译」 |
-| UI | 类酒馆深色主题 + **6 种手绘场景主题**（酒馆 / 卧室 / 酒店 / 办公室 / 森林 / 都市）+ 自定义背景图，弹窗可拖拽调大小，响应式布局 |
+| 记忆 | 用户 Persona 注入 + **对话自动摘要（长期记忆）** + 📌 关键记忆（手动 / AI 提取），最新对话始终优先 |
+| 卡片翻译 | 角色卡**整卡一键翻译**成目标语言（默认 ZH-CN，填语言名 / 代码页即可），保留占位符与格式，走本地模型 |
+| UI | 类酒馆深色主题 + **6 种手绘场景主题** + 自定义背景图，弹窗可拖拽调大小，响应式布局 |
 | 界面语言 | **中英双语**，右上角全局一键切换（cookie 持久化） |
 | 账号 | 注册 / 登录，设置页可修改密码 |
 
----
-
-## 🚀 安装
+### 安装
 
 **环境要求**
 - PHP ≥ 8.0，启用扩展：`pdo_mysql`、`curl`、`mbstring`、`openssl`
 - MySQL 5.7+ / 8.x（utf8mb4）
 - 一个可访问的 LLM 后端（本地 llama.cpp / vLLM / Ollama，或任意 OpenAI 兼容 API）
 
-### 第 1 步：准备配置
-```bash
-cp .env.example .env
-# 用编辑器打开 .env，按你的数据库填写 DB_HOST / DB_PORT / DB_USER / DB_PASS
-```
+**第 1 步**：`cp .env.example .env`，填写 `DB_HOST / DB_PORT / DB_USER / DB_PASS`
 
-### 第 2 步：部署代码
-将 `tavern/` 整个目录放到 Web 根目录（`htdocs` / `www` / nginx 站点目录），或直接用 PHP 内置服务器：
+**第 2 步**：把 `tavern/` 放进 Web 根目录，或 `php -S 0.0.0.0:8989 -t .`
 
-```bash
-# 方式 A：Apache / Nginx —— 把 tavern/ 放进站点根目录即可
-
-# 方式 B：PHP 内置服务器（无 Web 服务器时）
-php -S 0.0.0.0:8989 -t .
-```
-
-### 第 3 步：初始化
-浏览器打开 `http://<host>:<port>/install.php`，看到全绿即建库建表成功，点「进入酒馆」用默认账号 `admin / admin123` 登录。
+**第 3 步**：打开 `http://<host>:<port>/install.php`，全绿后点「进入酒馆」，默认账号 `admin / admin123`。
 
 > ⚠️ **安全提示**：安装完成后请**删除 `install.php`**，并修改默认密码。
 
----
-
-## 🤖 对接 AI 后端（设置页）
+### 对接 AI 后端（设置页）
 
 | 后端 | API 地址填法 | 示例 |
 |---|---|---|
@@ -83,24 +172,20 @@ php -S 0.0.0.0:8989 -t .
 | Ollama | 选「Ollama 原生」后端 | `http://127.0.0.1:11434` |
 | OpenRouter / OpenAI | 选「OpenAI 兼容」，填 Key | `https://openrouter.ai/api` |
 
-填好后点「获取列表」直接拉取后端可用模型；设置页会**自动探测后端类型**（vLLM / Ollama / llama.cpp / OpenAI）并显示上下文上限等信息。
+填好后点「获取列表」直接拉取后端可用模型；设置页会**自动探测后端类型**并显示上下文上限等信息。
 
----
-
-## 🌐 卡片翻译（解决"语言墙"）
+### 卡片翻译（解决"语言墙"）
 
 很多角色卡是英文写的，看不懂就会卡住体验；反过来你写中文、想扮演一个说德语 / 法语 / 日语的角色，也需要把卡片内容切到那个语言。TavernAI 把这件事做成了一个独立动作：
 
 - **整卡翻译，不是逐句硬翻**：一次把 `name / description / personality / scenario / first_message / example_dialogue / creator_notes / alternate_greetings` 全部字段交给模型，**保留 `{{user}}` / `{{char}}` 占位符、`*动作*` 标记、引号、markdown 与换行**，JSON 结构一一对应，翻译完角色设定不被破坏。
-- **目标语言自由**：默认 `ZH-CN`，你在设置里填语言名（如 `Japanese`、`Français`）或代码页（`ja`、`fr`）即可，中英文会被自动归一化识别。
-- **走本地模型，不花钱不联网**：翻译用的是你在设置里配的同一个 AI 后端（llama.cpp / vLLM / Ollama），不开外部翻译 API。
-- **母语卡去重**：每张卡有 `native_lang` 标记。一旦某卡被翻译成某语言，再点一次会自动跳过（`skipped_native`），不会把已翻译的卡再翻一遍翻乱。
+- **目标语言自由**：默认 `ZH-CN`，填语言名（`Japanese`、`Français`）或代码页（`ja`、`fr`）即可。
+- **走本地模型，不花钱不联网**：用的是你在设置里配的同一个 AI 后端。
+- **母语卡去重**：每张卡有 `native_lang` 标记，翻过的卡再点自动跳过。
 
 一句话：**卡片是什么语言不重要，你说什么语言就行。**
 
----
-
-## 🗂 目录结构
+### 目录结构
 
 ```
 tavern/
@@ -111,34 +196,17 @@ tavern/
 ├── install.php        # 一键安装（建库建表 + 默认账号）
 ├── config.php         # 配置加载器（读 .env）
 ├── .env.example       # 配置模板
-├── .gitignore
-├── LICENSE            # MIT
-├── README.md          # 中文
-├── README.en.md       # English
 ├── import_cards.php   # 批量导入角色卡（命令行）
 ├── batch_translate.php# 批量翻译（命令行）
-├── lib/
-│   ├── db.php         # PDO 连接
-│   ├── auth.php       # 认证 + 用户设置
-│   ├── llm.php        # OpenAI 兼容 / Ollama 后端 + 自动探测 / 上下文裁剪
-│   ├── prompt.php     # 提示词组装（角色卡 / 世界书 / Persona / 摘要 / 宏）
-│   └── character.php  # ST V2 卡片导入导出 + 翻译
-├── assets/
-│   ├── style.css      # 深色酒馆主题
-│   ├── app.js         # 中文前端逻辑（SSE / 编辑器 / 世界书 / 设置）
-│   ├── app-en.js      # 英文前端逻辑
-│   ├── lang-switch.js # 语言切换
-│   ├── modal-resize.js# 弹窗拖拽调大小
-│   └── themes/        # 6 种手绘场景主题
+├── lib/               # db / auth / llm / prompt / character
+├── assets/            # style.css, app.js, app-en.js, themes/
 └── uploads/           # 头像存储（.gitkeep 占位）
 ```
 
-## 🧩 数据表
+**数据表**：`users`、`settings`、`characters`、`chats`、`messages`、`worldinfo`、`char_images`、`memories`。
 
-`users`（账号 + Persona）、`settings`（后端与生成参数）、`characters`（角色卡）、
-`chats`（会话，含群聊成员与摘要）、`messages`（消息，含 swipes）、`worldinfo`（世界书）、
-`char_images`（角色多图）、`memories`（关键记忆）。
+---
 
 ## 📄 License
 
-[MIT](LICENSE)。欢迎 Star / Fork / Issue。
+[MIT](LICENSE) · Star / Fork / Issue welcome · 欢迎 Star / Fork / Issue
