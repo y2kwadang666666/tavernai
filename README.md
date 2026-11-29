@@ -161,17 +161,9 @@ This isn't a generic LLM client that "happens" to support local backends. Tavern
 
 > The point: **the quirks of local inference are treated as first-class citizens**, not workarounds. If you run llama.cpp, vLLM or Ollama at home, TavernAI is already speaking your engine's language.
 
-### 🔒 Local-first privacy — your words never leave your hardware
+### 🔒 Fully supports local model deployment
 
-TavernAI is **local-first by design**. Every request goes only to the backend address *you* configure — there is **no hardcoded third-party endpoint, no telemetry, and no data sent to any external service**. When you run a local model (llama.cpp / vLLM / Ollama on your own machine), your chats, character cards, world books and long-term memories **never leave your hardware**.
-
-| What you may worry about | What TavernAI does |
-|---|---|
-| "Where does my conversation data go?" | Only to your own backend URL — **no server-side logging, no analytics, no phone-home** |
-| "Does it call a cloud API behind my back?" | No. The only outbound calls are to the `api_url` you set; point it at a local port and everything stays local |
-| "Are my cards / memories uploaded anywhere?" | No — they live in your local MySQL, readable only by you |
-
-> **Local model + local web app = your roleplay stays yours.** No subscription, no network, no one else's servers in the loop. (If you *do* point it at a cloud API, that's your explicit choice — but the default path is fully local.)
+TavernAI runs entirely on **local models** — llama.cpp, vLLM or Ollama on your own machine. Point the backend at a local port and everything (chats, character cards, world book, long-term memory) stays on your hardware. **No subscription, no cloud API, no external service required.**
 
 ### Installation
 
@@ -361,17 +353,9 @@ English:
 
 > 核心一句话：**本地推理的那些"怪脾气"在这里是一等公民，不是临时补丁。** 你在家跑 llama.cpp、vLLM 或 Ollama，TavernAI 已经在说你的引擎听得懂的话了。
 
-### 🔒 本地优先隐私 —— 你的对话数据永不离开你的硬件
+### 🔒 完全支持本地化模型部署
 
-TavernAI **本地优先**。所有请求都只发往**你自己配置的后端地址**——**没有硬编码的第三方端点、没有遥测、没有任何数据被发送到外部服务**。当你跑本地模型（llama.cpp / vLLM / Ollama 都在本机）时，你的聊天记录、角色卡、世界书和长期记忆**全程不出你的硬件**。
-
-| 你可能担心的 | TavernAI 的做法 |
-|---|---|
-| "我的对话数据去哪了？" | 只去你自己的后端地址——**无服务端日志、无统计上报、无回连外部** |
-| "它会不会背着我调云端 API？" | 不会。唯一的对外请求就是你自己设的 `api_url`；指向本地端口，一切都在本地 |
-| "我的角色卡 / 记忆会不会被上传？" | 不会——存在你本地 MySQL，只有你能读 |
-
-> **本地模型 + 本地 Web 应用 = 你的角色扮演完全属于你自己。** 无订阅、不联网、没有别人的服务器介入。（如果你*确实*指向了云端 API，那是你的主动选择——但默认路径是完全本地的。）
+TavernAI 完全跑在**本地模型**上——llama.cpp、vLLM 或 Ollama 都在你自己的机器上。把后端指向本地端口，聊天记录、角色卡、世界书、长期记忆**全部留在你的硬件上**。**无需订阅、无需云端 API、无需任何外部服务。**
 
 ### 为什么选它（Why TavernAI）
 
