@@ -124,6 +124,20 @@ Numbers (context length, token speed) don't tell you what a model actually *writ
 
 > All of this comes straight from a **local model** — no cloud API. If you can write a scene like this, your roleplay has a real story behind it.
 
+### 🎯 Designed for local models from day one
+
+This isn't a generic LLM client that "happens" to support local backends. TavernAI was planned to run on local models from the start, and the backend layer is **built around the real characteristics of local inference engines** — not the convenient assumptions of cloud APIs:
+
+| Local-model characteristic | How TavernAI handles it |
+|---|---|
+| **Different backends expose different metadata** (vLLM / llama.cpp / Ollama / OpenAI) | `llm_detect()` reads `/v1/models` (`owned_by`) or Ollama `/api/tags` and **auto-identifies the backend type**, so you see exactly what you're connected to |
+| **Speculative decoding (MTP / draft models)** | Detects `mtp / draft / speculative` markers in the model metadata — a feature that **only exists on local inference engines** |
+| **Inconsistent sampling-parameter support** (vLLM with speculative decoding rejects `min_p`) | `llm_accepts_min_p()` **auto-skips `min_p`** when the backend doesn't accept it — no more 400 errors from a parameter the engine won't take |
+| **Hard context limits (8K–64K is typical)** | Before every request, the context is **auto-trimmed to the backend's `max_model_len`** (keeping system + most recent turns), so long conversations stop hitting 400 |
+| **Local streaming formats** (SSE / NDJSON) | Native token-by-token streaming for both OpenAI-compatible and Ollama streams |
+
+> The point: **the quirks of local inference are treated as first-class citizens**, not workarounds. If you run llama.cpp, vLLM or Ollama at home, TavernAI is already speaking your engine's language.
+
 ### Installation
 
 **Requirements**
@@ -274,6 +288,20 @@ English:
 > Iuno turned to the Count, a flawless, impeccable smile on her face — gentle and indulgent, as if she were truly a noblewoman who cared about a neighbor's plight, rather than a hunter about to swallow his territory. "My lord, the Duke's magnanimity is as boundless as the skies of Wellington. You need not decide now. Political maneuvering takes time; trust takes even more patience. But remember — when the storm comes, when the pirates' sails darken your harbor, when your knights bleed on the border, the door here will remain open for you. Not as a conqueror, but as a… *protector*."
 
 > 上面这些全部出自**本地模型**，不经过任何云端 API。能写出这样的戏，你的角色扮演背后才真正有故事。
+
+### 🎯 从第一天起就为本地模型设计
+
+这**不是**一个"顺手支持本地后端"的通用 LLM 客户端。TavernAI 从设计之初就计划跑在本地模型上，后端层是**围绕本地推理引擎的真实特性**搭建的——而不是按云端 API 的便利假设来写：
+
+| 本地模型特性 | TavernAI 的处理 |
+|---|---|
+| **不同后端暴露不同元数据**（vLLM / llama.cpp / Ollama / OpenAI） | `llm_detect()` 读 `/v1/models`（`owned_by`）或 Ollama `/api/tags`，**自动识别后端类型**，你连的是什么一目了然 |
+| **投机解码（MTP / draft 模型）** | 检测模型元数据里的 `mtp / draft / speculative` 标记——这是**只有本地推理引擎才有**的特性 |
+| **采样参数支持不一致**（vLLM 投机解码不接受 `min_p`） | `llm_accepts_min_p()` 在后端不接受时**自动跳过 `min_p`**——不再因为引擎不认某个参数而 400 |
+| **上下文硬限制（常见 8K–64K）** | 每次请求前**按后端 `max_model_len` 自动裁剪上下文**（保留 system + 最近消息），长对话不再 400 |
+| **本地流式格式**（SSE / NDJSON） | 对 OpenAI 兼容与 Ollama 两种流都做原生逐字流式 |
+
+> 核心一句话：**本地推理的那些"怪脾气"在这里是一等公民，不是临时补丁。** 你在家跑 llama.cpp、vLLM 或 Ollama，TavernAI 已经在说你的引擎听得懂的话了。
 
 ### 为什么选它（Why TavernAI）
 
