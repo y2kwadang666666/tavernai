@@ -26,6 +26,10 @@ TavernAI solves this with **built-in, whole-card translation** — it's a first-
 
 > **The card can be in any language — what matters is the language *you* speak.** A Spanish, Japanese, Korean or German player can play an English-written character perfectly, in their own language, with no setup wall.
 
+![Bilingual UI — language switch on the login screen](assets/screenshots/login-bilingual.jpg)
+
+*The EN/中文 toggle lives right on the login screen (and stays globally accessible inside the app), so a non-English user can switch to their own language before they even sign in.*
+
 ### 🚀 Fast deployment — download and it just works
 
 No Node ecosystem, no build step, no `npm install`, no Docker. TavernAI is **pure PHP + MySQL with zero Composer dependencies**:
@@ -73,6 +77,10 @@ That combination produces something you can't get from a single-character chat: 
 - **Pick any 2+ cards** (round-robin or random turn order — configurable)
 - **Every member keeps its own persona** — no character drift, no "everyone sounds the same"
 - **The world mismatch is the fun part** — different eras, factions, and settings collide in one shared scene
+
+![Ensemble group chat — characters from different worlds at one table](assets/screenshots/ensemble-chat.jpg)
+
+*Real in-app example: a gothic character, a sci-fi android, a scholar, and an RPG hero — all from different worlds — in one character list, sharing a single conversation.*
 
 ### Why TavernAI
 
@@ -190,6 +198,10 @@ A lot of character cards are written in English, and not being able to read them
 - **Runs on the local model, no cost, no network**: translation uses the same AI backend you configured.
 - **Native-card dedup**: each card carries a `native_lang` marker; once translated to a language, clicking again skips it automatically.
 
+![Card translation settings — target language + scan/translate](assets/screenshots/settings-translation.jpg)
+
+*Settings panel: a Default Language field plus a dedicated "AI Card Translation" section — pick the target language (any name or code page), then Scan Pending / Start Translation in one batch.*
+
 In one line: **it doesn't matter what language the card is in — what matters is the language you speak.**
 
 ### Project layout
@@ -233,6 +245,10 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 | 同一张卡翻两遍就翻乱了 | 每张卡带 `native_lang` 标记，翻过即**去重、不会再翻乱** |
 
 > **卡片是什么语言不重要，你说什么语言才重要。** 一个说西班牙语 / 日语 / 韩语 / 德语的玩家，照样能用母语完美扮演一张英文角色卡，没有"语言墙"。
+
+![双语界面 —— 登录页的语言切换](assets/screenshots/login-bilingual.jpg)
+
+*中英文切换就在登录页上（进入应用后也全局可点），非英文用户**还没登录**就能先切到自己的语言。*
 
 ### 🚀 快速部署 —— 下载下来立刻可用，无需配置
 
@@ -390,6 +406,10 @@ English:
 - **目标语言自由**：默认 `ZH-CN`，填语言名（`Japanese`、`Français`）或代码页（`ja`、`fr`）即可。
 - **走本地模型，不花钱不联网**：用的是你在设置里配的同一个 AI 后端。
 - **母语卡去重**：每张卡有 `native_lang` 标记，翻过的卡再点自动跳过。
+
+![卡片翻译设置 —— 目标语言 + 扫描/翻译](assets/screenshots/settings-translation.jpg)
+
+*设置面板：一个"默认语言"输入框，外加独立的"AI 卡片翻译"区——填目标语言（任意语言名或代码页），再一键"扫描待翻译 / 开始翻译"，整批处理。*
 
 一句话：**卡片是什么语言不重要，你说什么语言就行。**
 
