@@ -64,6 +64,16 @@ Most roleplay UIs forget everything the moment the context window fills up — d
 
 > The point is **long, coherent, ongoing relationships** — the character remembers who you are, what you've done, and what you promised, across hundreds of messages. That's the difference between a "chat" and a "story you can live in for a long time."
 
+### 🎭 Ensemble / mixed-roleplay — the "Guan Gong vs. Qin Qiong" effect
+
+Drop **several characters from completely different worlds into one conversation** and watch the friction. TavernAI's group chat loads **every member's full character card** (description / personality / scenario) into the prompt and, each turn, makes **only one of them speak** — with a hard rule that it stays in its own voice and never speaks for the others or the user.
+
+That combination produces something you can't get from a single-character chat: **the dissonance of incompatible worlds forced to share a table.** A Three-Kingdoms general, a 19th-century count, and a modern AI butler, all in the same room, each arguing from the assumptions of *their own* timeline — the "Guan Gong fights Qin Qiong" (关公战秦琼) feeling where characters from different eras and settings clash and improvise. Because each one is anchored to its own card, **they keep their distinct voices and worldviews instead of bleeding into each other**, so the "anachronism" is a feature, not a bug.
+
+- **Pick any 2+ cards** (round-robin or random turn order — configurable)
+- **Every member keeps its own persona** — no character drift, no "everyone sounds the same"
+- **The world mismatch is the fun part** — different eras, factions, and settings collide in one shared scene
+
 ### Why TavernAI
 
 If you've run SillyTavern or Character Factory, you've probably hit the same kind of friction. TavernAI is **not** "another ST clone" — it's redesigned for the **local-model + light-deployment** scenario:
@@ -261,6 +271,16 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 | **关键记忆（对话记忆）** | 你钉住的持久事实——手动或 **AI 自动提取**——存库后注入为"已确立事实（人物关系、事件、约定、设定）"，并带一条明确规则：**人物不会忘记它们** | 关键剧情（角色真实身份、达成的约定、谁是盟友）**永远不会丢**，不管聊多长 |
 
 > 重点是**长期、连贯、持续的关系**——角色记得你是谁、你做过什么、你承诺过什么，跨几百条消息都不忘。这才是"聊天"和"能长期生活在其中的故事"的区别。
+
+### 🎭 团队混聊 —— 「关公战秦琼」的错位感
+
+把**几张来自完全不同世界的人设**塞进同一套对话里，看它们互相碰撞。酒馆的群聊会把**每个成员的完整角色卡**（描述 / 性格 / 场景）全部载入提示词，每一轮只让**其中一个人发言**——并带一条硬规则：只扮演自己，不替别人、也不替用户说话。
+
+这种组合能产生单角色对话永远给不了的东西：**不同世界被强行拉到同一张桌前的错位感。** 一位三国武将、一位 19 世纪的伯爵、一位现代 AI 管家，同处一室，各自从**自己所处时代与设定的逻辑**出发据理力争——这就是"关公战秦琼"：不同时空、不同阵营的角色互相碰撞、即兴发挥。因为每个人都锚定在自己的卡上，**他们各自保留独立的声音与世界观，不会串味**，所以那种"错位"不是 bug，反而是最大的乐趣所在。
+
+- **任选 2 张及以上角色卡**（轮流 / 随机发言，可配置）
+- **每个成员都保持自己的人设**——不会角色漂移，不会"大家都一个腔调"
+- **世界观错位正是乐趣所在**——不同时代、阵营、设定在同一场景里撞在一起
 
 ### 💬 对话品质 —— 让本地模型自己证明
 
