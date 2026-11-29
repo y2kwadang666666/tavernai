@@ -53,6 +53,17 @@ This isn't a read-only demo or a work in progress — it's a **feature-complete,
 
 > The feature set is complete out of the box — this is the real thing.
 
+### 🧠 Long-term memory — it actually remembers, so you can talk for a long time
+
+Most roleplay UIs forget everything the moment the context window fills up — drop a 200-message story and the character suddenly doesn't know who you are or what happened. TavernAI is built so **you can keep talking with a character over a very long arc** without it "losing the plot". Two real mechanisms back this (not UI decoration):
+
+| Mechanism | What it does | Why it matters |
+|---|---|---|
+| **Rolling summary (剧情回顾 / auto-summary)** | Every `N` messages (configurable, min 5 — e.g. "summarize every 6 messages"), the model produces a ≤300-word plot summary and stores it; the next turn injects it as "summary of earlier events" | The character keeps the **through-line of the whole story** even when early messages roll out of the context window |
+| **Key memories (对话记忆)** | Durable facts you pin — manually or **AI-extracted** — are stored and injected as "established facts (character relationships, events, promises, settings)" with an explicit rule: **the character never forgets them** | Critical plot points (who the character really is, what was agreed, who's allied) **never get lost**, regardless of how long the chat runs |
+
+> The point is **long, coherent, ongoing relationships** — the character remembers who you are, what you've done, and what you promised, across hundreds of messages. That's the difference between a "chat" and a "story you can live in for a long time."
+
 ### Why TavernAI
 
 If you've run SillyTavern or Character Factory, you've probably hit the same kind of friction. TavernAI is **not** "another ST clone" — it's redesigned for the **local-model + light-deployment** scenario:
@@ -198,6 +209,17 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 - **多用户**：注册 / 登录 / 改密
 
 > 功能主体已完善，开箱即是完整版。
+
+### 🧠 长期记忆 —— 它真的会记住，所以你能长期交流
+
+大多数角色扮演界面,上下文一满就全忘光——聊到 200 条,角色突然不记得你是谁、之前发生了什么。TavernAI 的设计就是让你**能和一个角色聊很长的时间线**,而不"丢剧情"。背后是两个**真实机制**(不是 UI 摆设)：
+
+| 机制 | 做什么 | 为什么重要 |
+|---|---|---|
+| **滚动摘要（剧情回顾 / 自动摘要）** | 每 `N` 条消息（可配置，最小 5，例如"每 6 条摘要一次"），模型生成 ≤300 字剧情摘要并存库，下一轮注入为"此前剧情摘要" | 即使早期消息滚出上下文窗口，角色仍保留**整段故事的主线** |
+| **关键记忆（对话记忆）** | 你钉住的持久事实——手动或 **AI 自动提取**——存库后注入为"已确立事实（人物关系、事件、约定、设定）"，并带一条明确规则：**人物不会忘记它们** | 关键剧情（角色真实身份、达成的约定、谁是盟友）**永远不会丢**，不管聊多长 |
+
+> 重点是**长期、连贯、持续的关系**——角色记得你是谁、你做过什么、你承诺过什么，跨几百条消息都不忘。这才是"聊天"和"能长期生活在其中的故事"的区别。
 
 ### 为什么选它（Why TavernAI）
 
