@@ -20,6 +20,7 @@ If you've run SillyTavern or Character Factory, you've probably hit the same kin
 | **Local-model features** | Inconsistent support for reasoning / streaming / speculative decoding | Passes through `reasoning`, true SSE token streaming, detects MTP speculative decoding and adjusts sampling params accordingly |
 | **Multi-user** | Usually a single-user local tool | **Built-in accounts** — share one backend across several people, each with their own cards and chats. Great for a small team or a shared home box |
 | **UI language** | English-first; Chinese is a patch | **Native EN / 中文**, one global toggle top-right, plus **one-click translation of character cards** into any target language |
+| **Language wall** | Most cards are written in English; if you can't read them you translate by hand or rebuild the card | **Whole-card translation**: the entire card is translated into your language while **keeping `{{char}}` placeholders, action markers, markdown and line breaks** intact — the character setup is not destroyed. Translation runs on your **local model**, no paid API, no network needed |
 
 In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self-hosted web app built for local models** — you don't drag in a Node ecosystem, and you can plug your local llama.cpp / vLLM / Ollama without touching a line of code.
 
@@ -36,7 +37,7 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 | Group chat | Multiple characters on stage, turn-based or random speaker, each staying in its own card |
 | World book | Keyword-triggered + always-on injection, bind to a single character or global |
 | Memory | User Persona injection + **auto conversation summarization (long-term memory)** + 📌 key memories (manual / AI-extracted); recent dialogue always takes priority, never hijacks the story |
-| Card translation | One-click translate card text into a target language, default ZH-CN, set by language name or code page |
+| Card translation | **Whole-card one-click translation** into a target language (default ZH-CN, set by language name or code page), preserves placeholders & formatting, runs on the local model — see "Card translation" below |
 | UI | Tavern-style dark theme + **6 hand-drawn scene themes** (tavern / bedroom / hotel / office / forest / city) + custom background, resizable modals, responsive layout |
 | UI language | **Bilingual EN / 中文**, one global toggle top-right (cookie-persisted) |
 | Accounts | Register / login, change password from settings |
@@ -83,6 +84,19 @@ Open `http://<host>:<port>/install.php` in a browser. When everything is green, 
 | OpenRouter / OpenAI | Choose "OpenAI-compatible", add your key | `https://openrouter.ai/api` |
 
 After filling it in, click "Fetch list" to pull the backend's available models. The Settings page **auto-detects the backend type** (vLLM / Ollama / llama.cpp / OpenAI) and shows the context limit and other info.
+
+---
+
+## 🌐 Card translation (solving the "language wall")
+
+A lot of character cards are written in English, and not being able to read them stalls the experience; conversely, if you write in Chinese but want to play a character who speaks German / French / Japanese, you need the card content switched into that language. TavernAI makes this a first-class action:
+
+- **Whole-card translation, not line-by-line**: it hands the model all fields at once — `name / description / personality / scenario / first_message / example_dialogue / creator_notes / alternate_greetings` — and **preserves `{{user}}` / `{{char}}` placeholders, `*action*` markers, quotes, markdown and line breaks**, with a one-to-one JSON structure, so the character setup is not broken after translation.
+- **Free choice of target language**: default is `ZH-CN`; enter a language name (e.g. `Japanese`, `Français`) or a code page (`ja`, `fr`) in settings. Chinese and English are auto-normalized and recognized.
+- **Runs on the local model, no cost, no network**: translation uses the same AI backend you configured (llama.cpp / vLLM / Ollama) — no external translation API.
+- **Native-card dedup**: each card carries a `native_lang` marker. Once a card has been translated to a language, clicking again skips it automatically (`skipped_native`), so an already-translated card is never re-translated and mangled.
+
+In one line: **it doesn't matter what language the card is in — what matters is the language you speak.**
 
 ---
 
