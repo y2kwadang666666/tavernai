@@ -11,6 +11,21 @@
 
 A self-hosted, tavern-style AI roleplay chat site, drawing on the core gameplay of Character Tavern / SillyTavern. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
 
+### ⭐ Chat in your native language — built-in card translation
+
+The single most frustrating thing for **non-English players** is this: you load a character card written in English, and you can't actually *read* the character's personality, description, or first message — so the roleplay never clicks. You're stuck guessing who the character is, or you give up.
+
+TavernAI solves this with **built-in, whole-card translation** — it's a first-class feature, not an afterthought:
+
+| Without TavernAI | With TavernAI |
+|---|---|
+| Card is in English; you can't read the setup | **One click translates the entire card into your language** (default 中文, or any language by name / code page) |
+| You play "blind" — guessing the persona | You **read and roleplay in your native language**; the character's voice, tone and formatting are preserved |
+| Translation means a paid API / external tool, and it mangles `{{char}}` markers | Runs on your **local model — free, offline, no external API**, and **keeps `{{user}}`/`{{char}}` placeholders, `*actions*`, quotes, markdown and line breaks** intact |
+| Re-translating the same card twice corrupts it | Each card is tagged with `native_lang`; once translated it's **deduped and never re-mangled** |
+
+> **The card can be in any language — what matters is the language *you* speak.** A Spanish, Japanese, Korean or German player can play an English-written character perfectly, in their own language, with no setup wall.
+
 ### Why TavernAI
 
 If you've run SillyTavern or Character Factory, you've probably hit the same kind of friction. TavernAI is **not** "another ST clone" — it's redesigned for the **local-model + light-deployment** scenario:
@@ -114,6 +129,21 @@ tavern/
 
 一套自托管的「酒馆类」AI 角色扮演聊天站，参考 Character Tavern / SillyTavern 的核心玩法。
 **纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
+
+### ⭐ 用母语聊天 —— 自带卡片翻译
+
+对**非英文玩家**来说，最头疼的事就一件：你加载了一张英文写的角色卡，却**读不懂**这个人设、性格、开场白——结果角色扮演根本"对不上味"。你只能瞎猜这个角色是谁，或者干脆放弃。
+
+TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公民功能，不是凑数的：
+
+| 没有 TavernAI | 有 TavernAI |
+|---|---|
+| 卡片是英文，人设读不懂 | **一键把整张卡翻译成你的语言**（默认中文，也可填任意语言名 / 代码页） |
+| 只能"盲演"，靠猜人设 | **用母语阅读和扮演**，角色的语气、口吻、格式都保留 |
+| 翻译要靠付费 API / 外部工具，还把 `{{char}}` 之类占位符翻乱 | 走**本地模型——免费、离线、不联网**，且**完整保留 `{{user}}`/`{{char}}` 占位符、`*动作*`、引号、markdown 与换行** |
+| 同一张卡翻两遍就翻乱了 | 每张卡带 `native_lang` 标记，翻过即**去重、不会再翻乱** |
+
+> **卡片是什么语言不重要，你说什么语言才重要。** 一个说西班牙语 / 日语 / 韩语 / 德语的玩家，照样能用母语完美扮演一张英文角色卡，没有"语言墙"。
 
 ### 为什么选它（Why TavernAI）
 
