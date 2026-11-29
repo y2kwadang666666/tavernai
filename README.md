@@ -1,6 +1,29 @@
 # 🍺 TavernAI — 自托管角色扮演酒馆（PHP + MySQL）
 
-一套自托管的「酒馆类」AI 角色扮演聊天站，参考 Character Tavern / SillyTavern 的核心玩法。**纯 PHP + MySQL 实现，零 Composer 依赖**，开箱即用，中英双语界面。
+> 中文 · [English](README.en.md)
+
+一套自托管的「酒馆类」AI 角色扮演聊天站，参考 Character Tavern / SillyTavern 的核心玩法。
+**纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
+
+---
+
+## 为什么选它（Why TavernAI）
+
+如果你跑过 SillyTavern 或 Character Factory，大概都遇到过这几类头疼事。TavernAI 不是"又一个 ST 复刻"，它针对**本地模型 + 轻部署**这个场景重新设计：
+
+| 痛点 | 重型方案（ST / CF） | TavernAI 的做法 |
+|---|---|---|
+| **部署重** | Node.js + 一堆 npm 依赖，装环境半小时起步，升级踩坑 | **纯 PHP + MySQL，零 Composer 依赖**。有 PHP 就能跑，`php -S` 一条命令起服务，clone 即用 |
+| **吃内存 / 难维护** | 前后端全 JS，进程多、占用高，改个逻辑要懂 React | 后端就是 PHP + 几行 cURL，逻辑透明，**没有构建链**，改完即生效 |
+| **后端挑人** | 主要面向 OpenAI/云端 API，本地后端支持参差 | **自动探测**后端类型（vLLM / Ollama / llama.cpp / OpenAI），拉模型列表、上下文上限、投机解码能力一目了然 |
+| **上下文超限 400** | 长对话直接报错，要手动截断 | 请求前**自动裁剪上下文**（保留 system + 最近消息），适配 `max_model_len`，长对话不再崩 |
+| **本地模型特性** | 对推理 / 流式 / 投机解码支持不一 | 透传 `reasoning`、SSE 逐字流式、识别 MTP 投机解码并自动调整采样参数 |
+| **多用户** | 多为单用户本地工具 | **内置账号系统**，多人共用一套后端、各自角色卡与会话，适合小团队 / 家庭共享一台机器 |
+| **界面语言** | 英文为主，汉化靠打补丁 | **原生中英双语**，右上角全局一键切换，角色卡还能**一键翻译成任意目标语言** |
+
+一句话：**TavernAI 把"酒馆"做成了一个轻量、透明、为本地模型而生的自托管 Web 应用**——你不用为它装一个 Node 生态，也不用改代码就能接上你本地的 llama.cpp / vLLM / Ollama。
+
+---
 
 ## ✨ 功能总览
 
@@ -17,6 +40,8 @@
 | UI | 类酒馆深色主题 + **6 种手绘场景主题**（酒馆 / 卧室 / 酒店 / 办公室 / 森林 / 都市）+ 自定义背景图，弹窗可拖拽调大小，响应式布局 |
 | 界面语言 | **中英双语**，右上角全局一键切换（cookie 持久化） |
 | 账号 | 注册 / 登录，设置页可修改密码 |
+
+---
 
 ## 🚀 安装
 
@@ -46,6 +71,8 @@ php -S 0.0.0.0:8989 -t .
 
 > ⚠️ **安全提示**：安装完成后请**删除 `install.php`**，并修改默认密码。
 
+---
+
 ## 🤖 对接 AI 后端（设置页）
 
 | 后端 | API 地址填法 | 示例 |
@@ -56,6 +83,8 @@ php -S 0.0.0.0:8989 -t .
 | OpenRouter / OpenAI | 选「OpenAI 兼容」，填 Key | `https://openrouter.ai/api` |
 
 填好后点「获取列表」直接拉取后端可用模型；设置页会**自动探测后端类型**（vLLM / Ollama / llama.cpp / OpenAI）并显示上下文上限等信息。
+
+---
 
 ## 🗂 目录结构
 
@@ -70,6 +99,8 @@ tavern/
 ├── .env.example       # 配置模板
 ├── .gitignore
 ├── LICENSE            # MIT
+├── README.md          # 中文
+├── README.en.md       # English
 ├── import_cards.php   # 批量导入角色卡（命令行）
 ├── batch_translate.php# 批量翻译（命令行）
 ├── lib/
