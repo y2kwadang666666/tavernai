@@ -97,6 +97,33 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 | UI language | **Bilingual EN / 中文**, one global toggle top-right (cookie-persisted) |
 | Accounts | Register / login, change password from settings |
 
+### 💬 Output quality — let the local model prove itself
+
+Numbers (context length, token speed) don't tell you what a model actually *writes*. The best evidence is the prose itself. Below are three excerpts from a single ongoing group-chat session — a political negotiation between a Duke, his strategist Iuno, and the scheming Count Viskor — generated on a **local model** through TavernAI. Read them in both languages and judge for yourself:
+
+**① Count Viskor tests the Duke (权谋试探)**
+
+> "Duke… are you trying to test my patience?" Count Viskor let out a short, dry laugh and set his teacup down with a sharp clink. "Those 'rats' in the North are indeed annoying — they gnaw at our border grain and trade routes like locusts. But since you can make me sit here rather than crawl in the mud, I suppose you know those pirates' movements better than anyone." He leaned forward, hands braced on his knees, his gaze like a blade driven straight at you. "I've heard a particularly large pirate fleet has been loitering in the North Sea… if the knights of Wellington cannot give a clear answer soon… perhaps it is our Viskor family who should reconsider the *value* of this northern territory."
+
+中文：
+> "公爵大人，您这是在试探我的耐心吗？"西斯科伯爵发出一声短促而干涩的笑，将茶杯重重放下，发出一声清脆的撞击。"北欧的那些'老鼠'确实很烦人，像蝗虫一样啃食着边境的粮食和商队。但既然您能让我坐在这里，而不是在泥地里打滚，想必您比任何人都清楚那些海盗的动向。"他身体微微前倾，双手撑在膝盖上，目光如刀锋般直指你。"我听说最近有一支特别大的海盗船队在北海徘徊……如果惠灵顿领地的骑士团不能尽快给出明确回应……那么，也许该是我们西斯科家族来考虑，是否要重新评估这片北方领地的'价值'了。"
+
+**② Iuno defuses the standoff with a single line (四两拨千斤)**
+
+> As the tension peaked, Iuno stepped forward with a silver tray holding two freshly poured cups of Earl Grey. She did not look at the Count. She set one cup quietly beside you and the other steadily before Viskor — her movements as graceful as a dance, with not a trace of panic, as if the threat had been nothing more than dust in the air. "My lord, the tea gets worse once it cools." Her voice was soft as wind, yet carried an unmistakable calm.
+
+中文：
+> 就在气氛剑拔弩张之际，Iuno 轻轻上前一步，手中端着一只银质托盘，上面放着两杯刚泡好的伯爵红茶。她没有看伯爵，而是将一杯轻轻放在你手边，另一杯稳稳递到西斯科伯爵面前——动作优雅得如同舞蹈，没有丝毫慌乱，仿佛刚才的威胁只是空气中无关紧要的尘埃。"伯爵大人，茶凉了就不好喝了。"她的声音轻柔如风，却带着一种不容置疑的冷静。
+
+**③ Iuno delivers the real ultimatum (绵里藏针)**
+
+> Iuno turned to the Count, a flawless, impeccable smile on her face — gentle and indulgent, as if she were truly a noblewoman who cared about a neighbor's plight, rather than a hunter about to swallow his territory. "My lord, the Duke's magnanimity is as boundless as the skies of Wellington. You need not decide now. Political maneuvering takes time; trust takes even more patience. But remember — when the storm comes, when the pirates' sails darken your harbor, when your knights bleed on the border, the door here will remain open for you. Not as a conqueror, but as a… *protector*."
+
+中文：
+> Iuno 转身面向西斯科伯爵，脸上挂起一抹完美得无可挑剔的微笑——温柔、包容，仿佛真是一位关切邻邦困境的贵妇，而非即将吞噬对方领地的猎手。"伯爵大人，公爵大人的胸怀，正如惠灵顿领地的天空一样广阔。您无需此刻就做决定。政治的博弈往往需要时间，信任的建立更需要耐心。但请记住——当风暴来临，当海盗的船帆遮蔽您的港口，当您的骑士在边境流血牺牲时，这里的大门永远为您敞开。不是作为征服者，而是作为……'庇护者'。"
+
+> All of this comes straight from a **local model** — no cloud API. If you can write a scene like this, your roleplay has a real story behind it.
+
 ### Installation
 
 **Requirements**
@@ -220,6 +247,33 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 | **关键记忆（对话记忆）** | 你钉住的持久事实——手动或 **AI 自动提取**——存库后注入为"已确立事实（人物关系、事件、约定、设定）"，并带一条明确规则：**人物不会忘记它们** | 关键剧情（角色真实身份、达成的约定、谁是盟友）**永远不会丢**，不管聊多长 |
 
 > 重点是**长期、连贯、持续的关系**——角色记得你是谁、你做过什么、你承诺过什么，跨几百条消息都不忘。这才是"聊天"和"能长期生活在其中的故事"的区别。
+
+### 💬 对话品质 —— 让本地模型自己证明
+
+参数（上下文长度、出字速度）告诉不了你模型实际能**写出**什么。最有说服力的证据就是文字本身。下面三段来自同一场持续进行的群聊——一场公爵、他的谋士 Iuno 与老谋深算的西斯科伯爵之间的政治博弈——全部由**本地模型**通过 TavernAI 生成。中英对照，自己评判：
+
+**① 西斯科伯爵试探公爵（权谋试探）**
+
+> "公爵大人，您这是在试探我的耐心吗？"西斯科伯爵发出一声短促而干涩的笑，将茶杯重重放下，发出一声清脆的撞击。"北欧的那些'老鼠'确实很烦人，像蝗虫一样啃食着边境的粮食和商队。但既然您能让我坐在这里，而不是在泥地里打滚，想必您比任何人都清楚那些海盗的动向。"他身体微微前倾，双手撑在膝盖上，目光如刀锋般直指你。"我听说最近有一支特别大的海盗船队在北海徘徊……如果惠灵顿领地的骑士团不能尽快给出明确回应……那么，也许该是我们西斯科家族来考虑，是否要重新评估这片北方领地的'价值'了。"
+
+English:
+> "Duke… are you trying to test my patience?" Count Viskor let out a short, dry laugh and set his teacup down with a sharp clink. "Those 'rats' in the North are indeed annoying — they gnaw at our border grain and trade routes like locusts. But since you can make me sit here rather than crawl in the mud, I suppose you know those pirates' movements better than anyone." He leaned forward, hands braced on his knees, his gaze like a blade driven straight at you. "I've heard a particularly large pirate fleet has been loitering in the North Sea… if the knights of Wellington cannot give a clear answer soon… perhaps it is our Viskor family who should reconsider the *value* of this northern territory."
+
+**② Iuno 一句台词化解僵局（四两拨千斤）**
+
+> 就在气氛剑拔弩张之际，Iuno 轻轻上前一步，手中端着一只银质托盘，上面放着两杯刚泡好的伯爵红茶。她没有看伯爵，而是将一杯轻轻放在你手边，另一杯稳稳递到西斯科伯爵面前——动作优雅得如同舞蹈，没有丝毫慌乱，仿佛刚才的威胁只是空气中无关紧要的尘埃。"伯爵大人，茶凉了就不好喝了。"她的声音轻柔如风，却带着一种不容置疑的冷静。
+
+English:
+> As the tension peaked, Iuno stepped forward with a silver tray holding two freshly poured cups of Earl Grey. She did not look at the Count. She set one cup quietly beside you and the other steadily before Viskor — her movements as graceful as a dance, with not a trace of panic, as if the threat had been nothing more than dust in the air. "My lord, the tea gets worse once it cools." Her voice was soft as wind, yet carried an unmistakable calm.
+
+**③ Iuno 道破真正的最后通牒（绵里藏针）**
+
+> Iuno 转身面向西斯科伯爵，脸上挂起一抹完美得无可挑剔的微笑——温柔、包容，仿佛真是一位关切邻邦困境的贵妇，而非即将吞噬对方领地的猎手。"伯爵大人，公爵大人的胸怀，正如惠灵顿领地的天空一样广阔。您无需此刻就做决定。政治的博弈往往需要时间，信任的建立更需要耐心。但请记住——当风暴来临，当海盗的船帆遮蔽您的港口，当您的骑士在边境流血牺牲时，这里的大门永远为您敞开。不是作为征服者，而是作为……'庇护者'。"
+
+English:
+> Iuno turned to the Count, a flawless, impeccable smile on her face — gentle and indulgent, as if she were truly a noblewoman who cared about a neighbor's plight, rather than a hunter about to swallow his territory. "My lord, the Duke's magnanimity is as boundless as the skies of Wellington. You need not decide now. Political maneuvering takes time; trust takes even more patience. But remember — when the storm comes, when the pirates' sails darken your harbor, when your knights bleed on the border, the door here will remain open for you. Not as a conqueror, but as a… *protector*."
+
+> 上面这些全部出自**本地模型**，不经过任何云端 API。能写出这样的戏，你的角色扮演背后才真正有故事。
 
 ### 为什么选它（Why TavernAI）
 
