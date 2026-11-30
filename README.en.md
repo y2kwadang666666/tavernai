@@ -1,5 +1,7 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
+**Version 1.0.0** · Pure PHP + MySQL · Zero Composer dependencies
+
 > [中文](README.md) · English
 
 A self-hosted, tavern-style AI roleplay chat site, drawing on the core gameplay of Character Tavern / SillyTavern.

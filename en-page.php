@@ -23,7 +23,7 @@ function switchLang(v){
   <div class="login-card">
     <div class="login-logo">🍺</div>
     <h1>Laowa Tavern</h1>
-    <p class="login-sub">Local roleplay tavern</p>
+    <p class="login-sub">Local roleplay tavern · v<?php echo APP_VERSION; ?></p>
     <input id="loginUser" placeholder="Username" autocomplete="username">
     <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
     <button id="loginBtn" class="btn btn-primary">Enter Tavern</button>
