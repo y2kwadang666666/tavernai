@@ -48,5 +48,6 @@ define('DB_PASS', _tavern_cfg('DB_PASS', ''));
 
 define('UPLOAD_DIR', __DIR__ . '/uploads');
 define('APP_NAME', _tavern_cfg('APP_NAME', 'TavernAI'));
+define('APP_VERSION', '1.0.0');
 
 date_default_timezone_set(_tavern_cfg('APP_TIMEZONE', 'Asia/Shanghai'));
