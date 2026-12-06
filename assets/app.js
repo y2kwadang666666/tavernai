@@ -760,20 +760,6 @@ async function swipe(m, dir) {
   } catch (e) { toast(e.message, true); }
 }
 
-// ---------- 主题模式：暗黑 / 浅色（零依赖，纯 CSS 变量） ----------
-const MODE_KEY = 'wb_mode';
-function applyMode(mode) {
-  const light = mode === 'light';
-  document.documentElement.dataset.mode = light ? 'light' : 'dark';
-  document.documentElement.style.colorScheme = light ? 'light' : 'dark';
-  $$('[data-mode-toggle]').forEach(b => { b.textContent = light ? '🌙 暗黑' : '☀️ 浅色'; });
-  try { localStorage.setItem(MODE_KEY, light ? 'light' : 'dark'); } catch (e) {}
-}
-$$('[data-mode-toggle]').forEach(b => b.addEventListener('click', () => {
-  applyMode(document.documentElement.dataset.mode === 'light' ? 'dark' : 'light');
-}));
-applyMode(document.documentElement.dataset.mode === 'light' ? 'light' : 'dark');
-
 // ---------- SSE 流式对话 ----------
 async function streamGeneration(body) {
   state.generating = true;
@@ -788,41 +774,22 @@ async function streamGeneration(body) {
 
   state.genAbort = new AbortController();
   let acc = '';          // 完整内容（用于落库后的状态）
-  let shown = '';        // 已揭示的字符
+  let shown = '';        // 已显示的内容（限速揭示）
   let queue = '';        // 待揭示缓冲
   let revealTimer = null;
-  let finished = false;  // 后端已结束，进入收尾追平阶段
-  const TICK_MS = 22;    // 单帧间隔
-  let resolveDrain = null;
-  const drained = new Promise(res => { resolveDrain = res; });
+  const CHARS_PER_TICK = 3;   // 每 25ms 吐 3 字 ≈ 120 字/秒，视觉上逐字流动
+  const TICK_MS = 25;
 
-  // 逐字揭示速率随积压长度自适应：
-  // 积压少 → 慢（看得清）；积压多 → 快（追得上）。肉眼始终是"持续流动"，而不是"一块块蹦出来"。
-  const charsPerTick = () => {
-    const q = queue.length;
-    if (finished) return Math.max(6, Math.ceil(q / 4));   // 收尾：约 4 帧内追平
-    if (q < 12) return 1;
-    if (q < 40) return 2;
-    if (q < 120) return Math.ceil(q / 20);
-    return Math.min(18, Math.ceil(q / 14));
-  };
-
+  // 限速揭示：把 queue 里的字符逐步移到 shown，渲染 shown（带光标）
   const paint = () => {
-    bubbleEl.innerHTML = (shown ? md(shown) : '') + '<span class="typing-caret">▍</span>';
+    let html = shown ? md(shown) : '';
+    html += '<span class="typing-caret">▍</span>';
+    bubbleEl.innerHTML = html;
     scrollToBottom();
   };
-
   const tick = () => {
-    if (!queue.length) {
-      revealTimer = null;
-      if (finished) {
-        bubbleEl.innerHTML = md(acc);   // 收尾：去掉光标，定格完整内容
-        scrollToBottom();
-        if (resolveDrain) { const r = resolveDrain; resolveDrain = null; r(); }
-      }
-      return;
-    }
-    const take = Math.min(charsPerTick(), queue.length);
+    if (queue.length === 0) { revealTimer = null; return; }
+    const take = Math.min(CHARS_PER_TICK, queue.length);
     shown += queue.slice(0, take);
     queue = queue.slice(take);
     paint();
@@ -859,10 +826,11 @@ async function streamGeneration(body) {
           renderStream();
         }
         if (ev.done) {
-          // 生成完成：交给 tick 加速追平（约 4 帧），不再一次性跳满，避免结尾"猛跳一大段"
-          finished = true;
-          if (!revealTimer) revealTimer = setTimeout(tick, TICK_MS);
-          await drained;
+          // 生成完成：把队列剩余内容一次性补齐，避免最后突然跳一大段
+          if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+          shown = acc;
+          bubbleEl.innerHTML = md(shown);
+          scrollToBottom();
           // 短暂延时让用户看到完整结果，再刷新会话数据
           await new Promise(r => setTimeout(r, 120));
           await openChat(state.editingChatId);

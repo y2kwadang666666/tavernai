@@ -1,0 +1,242 @@
+/* TavernAI · 类酒馆深色主题 */
+:root{
+  --bg:#171310; --panel:#221a14; --panel2:#2b211a; --border:#3d2f22;
+  --text:#e8ddcc; --text-dim:#a89880; --accent:#d4a24e; --accent2:#8f6b32;
+  --danger:#ff7b6b; --ok:#7bc47f; --user-bubble:#3a2d1f; --ai-bubble:#26201a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:14px;overflow:hidden}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:14px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent2)}
+textarea{resize:vertical;line-height:1.55}
+
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--accent2);color:var(--accent)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#241a10;font-weight:bold}
+.btn-primary:hover{background:#e0b264;color:#241a10}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-dim)}
+.btn-ghost:hover{color:var(--accent)}
+.btn-danger:hover{color:var(--danger)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-xs{padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- 角色列表批量选择 ---------- */
+.char-item{display:flex;gap:8px;align-items:center;padding:8px;border-radius:10px;border:1px solid transparent;cursor:pointer;position:relative}
+.char-item:hover{background:var(--panel2);border-color:var(--border)}
+.char-item img,.chat-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2);flex-shrink:0}
+.char-select{flex-shrink:0;width:16px;height:16px;cursor:pointer}
+.char-item .char-select:checked{accent-color:var(--accent)}
+.char-batch-bar{display:flex;align-items:center;gap:6px;padding:4px 0;margin-bottom:8px;flex-wrap:wrap}
+.char-batch-bar .ci-meta{font-size:11px}
+.login-view{height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%, #241a12 0%, var(--bg) 70%)}
+.login-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:40px 36px;width:360px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.login-logo{font-size:44px}
+.login-card h1{color:var(--accent);font-size:26px;letter-spacing:1px}
+.login-sub{color:var(--text-dim);font-size:13px;margin-bottom:8px}
+.login-msg{color:var(--danger);font-size:13px;min-height:18px}
+
+/* ---------- 布局 ---------- */
+.app{display:flex;height:100%}
+.sidebar{width:300px;min-width:300px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sidebar-title{padding:16px;font-weight:bold;color:var(--accent);font-size:17px;border-bottom:1px solid var(--border)}
+.side-nav{display:flex;padding:8px;gap:4px;border-bottom:1px solid var(--border)}
+.nav-btn{flex:1;background:transparent;border:none;color:var(--text-dim);padding:8px 2px;border-radius:8px;font-size:12px}
+.nav-btn.active{background:var(--panel2);color:var(--accent)}
+.side-panel{flex:1;overflow-y:auto;padding:10px}
+.panel-actions{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.side-footer{padding:10px 14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-dim)}
+
+/* 角色列表 */
+.char-list,.chat-list,.wi-list,.pick-list{display:flex;flex-direction:column;gap:6px}
+.char-item{display:flex;gap:8px;align-items:center;padding:8px;border-radius:10px;border:1px solid transparent;cursor:pointer;position:relative}
+.char-item:hover{background:var(--panel2);border-color:var(--border)}
+.char-item img,.chat-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--panel2);flex-shrink:0}
+.char-select{flex-shrink:0;width:16px;height:16px;cursor:pointer}
+.char-select:checked{accent-color:var(--accent)}
+.char-item .ci-body{flex:1;min-width:0}
+.ci-name{font-weight:bold;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-meta{font-size:11px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-acts{position:absolute;right:8px;top:8px;display:none;gap:2px}
+.char-item:hover .ci-acts{display:flex}
+.fav-on{color:var(--accent)}
+.char-batch-bar{display:flex;align-items:center;gap:6px;padding:4px 0;margin-bottom:8px;flex-wrap:wrap}
+.char-batch-bar .ci-meta{font-size:11px}
+
+/* 聊天列表 */
+.chat-item{padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.chat-item:hover{background:var(--panel2);border-color:var(--border)}
+.chat-item.active{background:var(--panel2);border-color:var(--accent2)}
+.chat-item .ci-name{display:flex;align-items:center;gap:6px}
+
+/* 设置 */
+.settings-form label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:10px}
+.settings-form input,.settings-form select{margin-top:4px;color:var(--text)}
+.settings-form h4{color:var(--accent);font-size:13px;margin:14px 0 8px}
+.chk{display:flex!important;align-items:center;gap:6px;font-size:12px!important;color:var(--text-dim)}
+.chk input{width:auto!important}
+
+/* ---------- 聊天区 ---------- */
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--panel)}
+.chat-title{font-weight:bold;font-size:15px}
+.chat-sub{font-size:12px;color:var(--text-dim);margin-top:2px;max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-actions{display:flex;gap:6px}
+
+.messages{flex:1;overflow-y:auto;padding:20px 8%;display:flex;flex-direction:column;gap:14px}
+.empty-hint{margin:auto;color:var(--text-dim);font-size:14px}
+.msg{display:flex;gap:10px;max-width:85%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--panel2);flex-shrink:0;margin-top:4px}
+.msg .bubble{background:var(--ai-bubble);border:1px solid var(--border);border-radius:12px;padding:10px 14px;line-height:1.65;word-break:break-word;white-space:pre-wrap;font-size:var(--fs-msg,15px)}
+.msg.user .bubble{background:var(--user-bubble)}
+.msg .m-name{font-size:11px;color:var(--accent);margin-bottom:4px;font-weight:bold}
+.msg .m-acts{display:flex;gap:4px;margin-top:6px;opacity:0;transition:.15s;flex-wrap:wrap;align-items:center}
+.msg:hover .m-acts{opacity:1}
+.m-acts button{background:transparent;border:none;color:var(--text-dim);font-size:11px;padding:2px 6px;border-radius:6px}
+.m-acts button:hover{color:var(--accent);background:var(--panel2)}
+.swipe-bar{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-dim)}
+/* 流式光标由 JS 的 .typing-caret 控制（逐行揭示时跟随文本），不用伪元素避免双光标 */
+.typing-caret{color:var(--accent);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+.msg em{color:#c9b489;font-style:italic}
+.msg strong{color:var(--accent)}
+.msg code{background:#1a1410;padding:1px 5px;border-radius:4px;font-size:12px}
+
+.input-bar{display:flex;gap:10px;padding:14px 8%;border-top:1px solid var(--border);background:var(--panel);align-items:flex-end}
+.input-bar textarea{flex:1;max-height:140px;min-height:42px}
+
+/* ---------- 弹窗 ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;width:480px;max-width:94vw;max-height:88vh;display:flex;flex-direction:column;position:relative;min-width:320px;min-height:220px}
+.modal-lg{width:820px}
+/* 拖拽调整弹窗大小：右下角手柄 */
+.modal-resize-handle{position:absolute;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;user-select:none;z-index:3;opacity:.45;color:var(--text-dim);font-size:13px;line-height:18px;text-align:center}
+.modal-resize-handle:hover{opacity:1;color:var(--accent)}
+.modal-box.resizing{transition:none;user-select:none}
+/* 语言切换按钮：固定在屏幕右上角，显示目标语言，一点即切 */
+.lang-switch-top{position:fixed;top:12px;right:18px;z-index:150;min-width:86px;font-size:12px;font-weight:600;padding:7px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none;white-space:nowrap}
+/* appView 显示时（已登录）才显示右上角下拉 */
+body:has(#appView:not(.hidden)) .lang-switch-top{display:block}
+/* 老浏览器回退：app.js 会在 enterApp 时加 body.app-ready */
+body.app-ready .lang-switch-top{display:block}
+.lang-switch-top:hover{border-color:var(--accent);color:var(--accent);background:var(--panel)}
+/* 语言切换淡出，掩盖刷新闪烁 */
+body.lang-switching{opacity:0;transition:opacity .12s ease}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);font-weight:bold;color:var(--accent)}
+.modal-close{background:none;border:none;color:var(--text-dim);font-size:15px}
+.modal-close:hover{color:var(--danger)}
+.modal-body{padding:16px 18px;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--border);align-items:center}
+.modal-body label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:10px}
+.modal-body input,.modal-body textarea,.modal-body select{margin-top:4px}
+
+/* 角色编辑器 */
+.char-editor{display:flex;gap:18px}
+.ce-left{width:130px;flex-shrink:0}
+.avatar-upload{width:120px;height:120px;border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative}
+.avatar-upload:hover{border-color:var(--accent2)}
+.avatar-upload img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.avatar-upload span{font-size:11px;color:var(--text-dim);z-index:1}
+.ce-right{flex:1;min-width:0}
+.ce-right details{margin-top:4px}
+.ce-right summary{font-size:12px;color:var(--text-dim);cursor:pointer;margin-bottom:8px}
+
+/* 世界书条目 */
+.wi-entries{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.wi-entry{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px}
+.wi-entry input[type=text]{margin-bottom:6px}
+.wi-entry .we-row{display:flex;gap:8px;margin-bottom:6px}
+.wi-entry .we-row>*:first-child{flex:3}
+.wi-entry .we-row>*:last-child{flex:7}
+.wi-entry .we-opts{display:flex;gap:14px;margin-top:6px}
+.wi-entry .we-del{background:none;border:none;color:var(--danger);font-size:12px;float:right}
+.wi-item{padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer;display:flex;justify-content:space-between}
+.wi-item:hover{background:var(--panel2);border-color:var(--border)}
+
+/* Toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent2);color:var(--text);padding:10px 22px;border-radius:10px;font-size:13px;z-index:200;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.toast.err{border-color:var(--danger)}
+
+/* ---------- 大厅 ---------- */
+.hall-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hall-card{background:var(--panel2);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.hall-card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.hall-img{height:130px;background:var(--bg);position:relative;cursor:pointer}
+.hall-img img{width:100%;height:100%;object-fit:cover;display:block}
+.hall-img:hover::after{content:"💬 进入聊天";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:14px;font-weight:bold;z-index:2}
+.hall-img-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.5}
+.hall-body{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.hall-name{font-weight:bold;font-size:14px;color:var(--accent);cursor:pointer}
+.hall-intro{font-size:12px;color:var(--text-dim);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.hall-tags{display:flex;gap:4px;flex-wrap:wrap}
+.hall-tags span{font-size:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:1px 8px;color:var(--text-dim)}
+.hall-btns{display:flex;gap:6px;margin-top:2px}
+.hall-btns .act-chat{flex:1}
+
+/* 图库管理 */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gal-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative}
+.gal-item img{width:100%;height:120px;object-fit:cover;display:block}
+.gal-item .gal-cap{border:none;border-radius:0;border-top:1px solid var(--border);font-size:11px;padding:5px 6px}
+.gal-acts{display:flex;justify-content:space-between;padding:4px 6px 6px}
+.gal-acts button{background:transparent;border:none;color:var(--text-dim);font-size:11px;padding:2px 6px;border-radius:6px;cursor:pointer}
+.gal-acts button:hover{color:var(--accent);background:var(--panel2)}
+.gal-acts .gal-del:hover{color:var(--danger)}
+
+/* 记忆面板 */
+.mem-hint{font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.mem-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.mem-item{display:flex;align-items:flex-start;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5}
+.mem-src{flex-shrink:0}
+.mem-txt{flex:1;word-break:break-word}
+.mem-del{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:11px;flex-shrink:0}
+.mem-del:hover{color:var(--danger)}
+
+/* 剧情回顾 */
+.recap-text{white-space:pre-wrap;line-height:1.8;font-size:13px;min-height:120px}
+
+/* ---------- 场景主题（背景 + 配色变体） ---------- */
+.messages{
+  background-image: linear-gradient(rgba(10,8,6,.62), rgba(10,8,6,.62)), var(--scene, none);
+  background-size: cover;
+  background-position: center;
+}
+body.custom-bg .messages{
+  background-image: linear-gradient(rgba(10,8,6,.55), rgba(10,8,6,.55)), var(--user-scene);
+}
+body[data-theme="tavern"]{ --scene:url("themes/tavern.svg"); }
+body[data-theme="bedroom"]{ --bg:#140f1f; --panel:#1d1630; --panel2:#28203f; --border:#3a2f57; --accent:#b79bff; --accent2:#6f57b8; --user-bubble:#322750; --ai-bubble:#221a38; --scene:url("themes/bedroom.svg"); }
+body[data-theme="hotel"]{ --bg:#0b1a1f; --panel:#12262b; --panel2:#1a343c; --border:#2c505a; --accent:#e3c885; --accent2:#9a8148; --user-bubble:#1f3d45; --ai-bubble:#163037; --scene:url("themes/hotel.svg"); }
+body[data-theme="office"]{ --bg:#10161f; --panel:#1a2230; --panel2:#242f42; --border:#33415a; --accent:#7fd4ff; --accent2:#3f7fa8; --user-bubble:#26334a; --ai-bubble:#1c2637; --scene:url("themes/office.svg"); }
+body[data-theme="forest"]{ --bg:#07120a; --panel:#0d1f14; --panel2:#142c1c; --border:#244430; --accent:#9fe08a; --accent2:#4e8a44; --user-bubble:#1d3826; --ai-bubble:#142a1b; --scene:url("themes/forest.svg"); }
+body[data-theme="city"]{ --bg:#080b16; --panel:#101527; --panel2:#1a2140; --border:#2c3660; --accent:#ff7fb0; --accent2:#a04a75; --user-bubble:#232c54; --ai-bubble:#181f3c; --scene:url("themes/city.svg"); }
+
+/* 主题选择卡片 */
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.theme-card{height:64px;border:2px solid var(--border);border-radius:10px;background-size:cover;background-position:center;position:relative;cursor:pointer;overflow:hidden}
+.theme-card.active{border-color:var(--accent)}
+.theme-card span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;text-align:center;padding:2px 0}
+
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent2)}
+
+@media(max-width:760px){
+  .sidebar{width:100%;min-width:0}
+  .app{flex-direction:column}
+  .messages{padding:14px 4%}
+  .input-bar{padding:10px 4%}
+}
+
+/* ---------- 沉浸阅读：隐藏侧栏，消息区全宽 ---------- */
+.app.immersive .sidebar{display:none!important}
+.app.immersive .chat-area{flex:1;width:100%}
+.app.immersive .messages{padding:20px max(24px, calc((100% - 900px) / 2))}
+.app.immersive .input-bar{padding:14px max(24px, calc((100% - 900px) / 2))}
+.app.immersive .msg{max-width:100%}
+#btnImmersive{white-space:nowrap}
+.app.immersive #btnImmersive{color:var(--accent);border:1px solid var(--accent2)}
