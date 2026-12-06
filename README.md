@@ -12,7 +12,7 @@
 ## English
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D7.4-purple.svg)]()
+[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D8.0-purple.svg)]()
 [![MySQL](https://img.shields.io/badge/Database-MySQL-orange.svg)]()
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)]()
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
@@ -246,7 +246,7 @@ tavern/
 ## 中文
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D7.4-purple.svg)]()
+[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D8.0-purple.svg)]()
 [![MySQL](https://img.shields.io/badge/Database-MySQL-orange.svg)]()
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)]()
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
