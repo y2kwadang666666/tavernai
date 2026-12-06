@@ -229,7 +229,7 @@ tavern/
 ├── import_cards.php   # bulk import cards (CLI)
 ├── batch_translate.php# bulk translate (CLI)
 ├── lib/               # db / auth / llm / prompt / character
-├── assets/            # style.css, app.js, app-en.js, themes/
+├── assets/            # app.js, app-en.js, themes/（样式内联于页面 <style>）
 └── uploads/           # avatar storage (.gitkeep placeholder)
 ```
 
@@ -447,7 +447,7 @@ tavern/
 ├── import_cards.php   # 批量导入角色卡（命令行）
 ├── batch_translate.php# 批量翻译（命令行）
 ├── lib/               # db / auth / llm / prompt / character
-├── assets/            # style.css, app.js, app-en.js, themes/
+├── assets/            # app.js, app-en.js, themes/（样式内联于页面 <style>）
 └── uploads/           # 头像存储（.gitkeep 占位）
 ```
 

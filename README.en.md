@@ -126,7 +126,6 @@ tavern/
 │   ├── prompt.php     # prompt assembly (card / world book / persona / summary / macros)
 │   └── character.php  # ST V2 card import/export + translation
 ├── assets/
-│   ├── style.css      # dark tavern theme
 │   ├── app.js         # Chinese front-end logic (SSE / editor / world book / settings)
 │   ├── app-en.js      # English front-end logic
 │   ├── lang-switch.js # language switch
