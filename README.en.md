@@ -4,7 +4,7 @@
 
 > [中文](README.md) · English
 
-A self-hosted, tavern-style AI roleplay chat site, drawing on the core gameplay of Character Tavern / SillyTavern.
+A self-hosted, tavern-style AI roleplay chat site, compatible with the Character Tavern / SillyTavern character card format and tavern-style workflow.
 **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
 
 ---
@@ -143,4 +143,8 @@ tavern/
 
 ## 📄 License
 
-[MIT](LICENSE). Star / Fork / Issue welcome.
+TavernAI is independently designed and developed by Johnson Sun and released under the [MIT License](LICENSE).
+
+Copyright © 2026 Johnson Sun.
+
+Personal and commercial use, modification, integration, and redistribution are permitted in accordance with the MIT License.
