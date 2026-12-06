@@ -11,6 +11,12 @@
 
 ## English
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D7.4-purple.svg)]()
+[![MySQL](https://img.shields.io/badge/Database-MySQL-orange.svg)]()
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)]()
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
+
 A self-hosted, tavern-style AI roleplay chat site, compatible with the Character Tavern / SillyTavern character card format and tavern-style workflow. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
 
 ### ⭐ Chat in your native language — built-in card translation
@@ -238,6 +244,12 @@ tavern/
 ---
 
 ## 中文
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![PHP Version](https://img.shields.io/badge/PHP-%3E%3D7.4-purple.svg)]()
+[![MySQL](https://img.shields.io/badge/Database-MySQL-orange.svg)]()
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)]()
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
 一套自托管的「酒馆类」AI 角色扮演聊天站，兼容 Character Tavern / SillyTavern 的角色卡格式与酒馆式交互习惯。
 **纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
