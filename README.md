@@ -11,7 +11,7 @@
 
 ## English
 
-A self-hosted, tavern-style AI roleplay chat site, drawing on the core gameplay of Character Tavern / SillyTavern. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
+A self-hosted, tavern-style AI roleplay chat site, compatible with the Character Tavern / SillyTavern character card format and tavern-style workflow. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
 
 ### ⭐ Chat in your native language — built-in card translation
 
@@ -239,7 +239,7 @@ tavern/
 
 ## 中文
 
-一套自托管的「酒馆类」AI 角色扮演聊天站，参考 Character Tavern / SillyTavern 的核心玩法。
+一套自托管的「酒馆类」AI 角色扮演聊天站，兼容 Character Tavern / SillyTavern 的角色卡格式与酒馆式交互习惯。
 **纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
 
 ### ⭐ 用母语聊天 —— 自带卡片翻译
@@ -455,6 +455,10 @@ tavern/
 
 ---
 
-## 📄 License
+## 📄 开源许可
 
-[MIT](LICENSE) · Star / Fork / Issue welcome · 欢迎 Star / Fork / Issue
+老瓦酒馆（TavernAI）由 Johnson Sun（孙天凯）独立设计与开发，采用 [MIT License](LICENSE) 开源许可证。
+
+Copyright © 2026 Johnson Sun.
+
+欢迎个人及企业自由使用、修改、集成和分发本软件，并按照 MIT 许可证的要求保留版权及许可声明。
