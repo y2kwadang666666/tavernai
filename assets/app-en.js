@@ -760,7 +760,21 @@ async function swipe(m, dir) {
   } catch (e) { toast(e.message, true); }
 }
 
-// ---------- SSE 流式对话 ----------
+// ---------- Theme mode: dark / light (no dependency, pure CSS vars) ----------
+const MODE_KEY = 'wb_mode';
+function applyMode(mode) {
+  const light = mode === 'light';
+  document.documentElement.dataset.mode = light ? 'light' : 'dark';
+  document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+  $$('[data-mode-toggle]').forEach(b => { b.textContent = light ? '🌙 Dark' : '☀️ Light'; });
+  try { localStorage.setItem(MODE_KEY, light ? 'light' : 'dark'); } catch (e) {}
+}
+$$('[data-mode-toggle]').forEach(b => b.addEventListener('click', () => {
+  applyMode(document.documentElement.dataset.mode === 'light' ? 'dark' : 'light');
+}));
+applyMode(document.documentElement.dataset.mode === 'light' ? 'light' : 'dark');
+
+// ---------- SSE streaming ----------
 async function streamGeneration(body) {
   state.generating = true;
   $('#btnSend').disabled = true; $('#btnSend').textContent = '…';
@@ -773,30 +787,49 @@ async function streamGeneration(body) {
   scrollToBottom(true);
 
   state.genAbort = new AbortController();
-  let acc = '';          // 完整内容（用于落库后的状态）
-  let shown = '';        // 已显示的内容（限速揭示）
-  let queue = '';        // 待揭示缓冲
+  let acc = '';          // full content (state after saving)
+  let shown = '';        // characters already revealed
+  let queue = '';        // pending buffer
   let revealTimer = null;
-  const CHARS_PER_TICK = 3;   // 每 25ms 吐 3 字 ≈ 120 字/秒，视觉上逐字流动
-  const TICK_MS = 25;
+  let finished = false;  // backend done, catching up
+  const TICK_MS = 22;    // frame interval
+  let resolveDrain = null;
+  const drained = new Promise(res => { resolveDrain = res; });
 
-  // 限速揭示：把 queue 里的字符逐步移到 shown，渲染 shown（带光标）
+  // Adaptive reveal rate: small backlog → slow (readable), large backlog → fast (keeps up).
+  // The eye always sees a continuous flow instead of text jumping in blocks.
+  const charsPerTick = () => {
+    const q = queue.length;
+    if (finished) return Math.max(6, Math.ceil(q / 4));   // wrap-up: catch up within ~4 frames
+    if (q < 12) return 1;
+    if (q < 40) return 2;
+    if (q < 120) return Math.ceil(q / 20);
+    return Math.min(18, Math.ceil(q / 14));
+  };
+
   const paint = () => {
-    let html = shown ? md(shown) : '';
-    html += '<span class="typing-caret">▍</span>';
-    bubbleEl.innerHTML = html;
+    bubbleEl.innerHTML = (shown ? md(shown) : '') + '<span class="typing-caret">▍</span>';
     scrollToBottom();
   };
+
   const tick = () => {
-    if (queue.length === 0) { revealTimer = null; return; }
-    const take = Math.min(CHARS_PER_TICK, queue.length);
+    if (!queue.length) {
+      revealTimer = null;
+      if (finished) {
+        bubbleEl.innerHTML = md(acc);   // done: drop the caret, settle on the full text
+        scrollToBottom();
+        if (resolveDrain) { const r = resolveDrain; resolveDrain = null; r(); }
+      }
+      return;
+    }
+    const take = Math.min(charsPerTick(), queue.length);
     shown += queue.slice(0, take);
     queue = queue.slice(take);
     paint();
     revealTimer = setTimeout(tick, TICK_MS);
   };
   const renderStream = () => {
-    // delta 只入队，由 tick 匀速揭示——无论后端推送多快都平滑
+    // deltas only queue up; tick reveals them at a smooth pace no matter how fast the backend pushes
     if (!revealTimer) revealTimer = setTimeout(tick, TICK_MS);
   };
   try {
@@ -826,12 +859,11 @@ async function streamGeneration(body) {
           renderStream();
         }
         if (ev.done) {
-          // 生成完成：把队列剩余内容一次性补齐，避免最后突然跳一大段
-          if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
-          shown = acc;
-          bubbleEl.innerHTML = md(shown);
-          scrollToBottom();
-          // 短暂延时让用户看到完整结果，再刷新会话数据
+          // Done: let tick catch up in ~4 frames instead of snapping to the full text
+          finished = true;
+          if (!revealTimer) revealTimer = setTimeout(tick, TICK_MS);
+          await drained;
+          // brief pause so the user sees the finished reply before the chat is re-fetched
           await new Promise(r => setTimeout(r, 120));
           await openChat(state.editingChatId);
           if (ev.auto_summary) toast('🧠 Chat summary updated automatically');
