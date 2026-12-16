@@ -42,12 +42,13 @@ TavernAI solves this with **built-in, whole-card translation** — it's a first-
 
 No Node ecosystem, no build step, no `npm install`, no Docker. TavernAI is **pure PHP + MySQL with zero Composer dependencies**:
 
-- **Download and it just works.** Drop the folder into your web root (or run `php -S 0.0.0.0:8989 -t .`) and open `install.php` — the database, tables and a default account are created for you in one click. No manual schema setup.
+- **One-click portable package.** Download the **v1.1.0 portable release** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.1.0) — it bundles everything: PHP 8.3 runtime, MySQL 5.7 runtime, 658 character cards, and a one-click `启动酒馆.bat` (Windows). Extract, double-click, done. No PHP, no MySQL, no Composer to install.
+- **Source-only path.** Prefer to bring your own PHP/MySQL? Clone this repo, drop into your web root (or run `php -S 0.0.0.0:8989 -t .`), open `install.php` — the database, tables and a default account are created in one click.
 - **Nothing to configure by default.** Sensible defaults out of the box; you only touch `.env` if your MySQL isn't on `127.0.0.1:3306`.
 - **No build chain, no lockfiles, no node_modules.** The backend is plain PHP + a few lines of cURL — edit a file and it takes effect immediately. No bundler, no cache to bust, no "why did my change not apply".
 - **Runs on a single machine, local or LAN.** Point it at your local llama.cpp / vLLM / Ollama and you're chatting in seconds.
 
-> In short: **the fastest path from "download" to "in character"** — clone, one command, go.
+> In short: **the fastest path from "download" to "in character"** — grab the portable package, double-click, go.
 
 ### ✅ A complete feature release — not a stripped-down demo
 
@@ -277,12 +278,13 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 
 没有 Node 生态、没有构建步骤、没有 `npm install`、没有 Docker。TavernAI 就是**纯 PHP + MySQL，零 Composer 依赖**：
 
-- **下载即用。** 把文件夹丢进 Web 根目录（或直接 `php -S 0.0.0.0:8989 -t .`），打开 `install.php` —— 数据库、表、默认账号**一键全自动建好**，不用你手动建库建表。
+- **一键便携包。** 从 [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.1.0) 下载 **v1.1.0 便携包** —— 内含 PHP 8.3 运行时、MySQL 5.7 运行时、658 张角色卡、一键 `启动酒馆.bat`（Windows）。解压、双击、完事。不用装 PHP、不用装 MySQL、不用装 Composer。
+- **纯源码路径。** 想自带 PHP/MySQL？clone 本仓库，丢进 Web 根目录（或直接 `php -S 0.0.0.0:8989 -t .`），打开 `install.php` —— 数据库、表、默认账号**一键全自动建好**，不用手动建库建表。
 - **默认零配置。** 开箱就有合理默认值，只有当你的 MySQL 不在 `127.0.0.1:3306` 时才需要碰一下 `.env`。
 - **没有构建链、没有锁文件、没有 node_modules。** 后端就是纯 PHP + 几行 cURL —— 改一个文件立刻生效，不用打包、不用清缓存、不用纠结"为什么改动没生效"。
 - **单机即可跑，本地或局域网都行。** 接上你本地的 llama.cpp / vLLM / Ollama，几秒就能开聊。
 
-> 一句话：**从"下载"到"入戏"最快的路** —— 克隆、一条命令、开聊。
+> 一句话：**从"下载"到"入戏"最快的路** —— 拿便携包、双击、开聊。
 
 ### ✅ 完整功能版本，不是阉割版 / 半成品
 
