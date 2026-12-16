@@ -465,6 +465,44 @@ case 'wi_delete':
     json_exit(['ok' => true]);
     // no break
 
+// 导入世界书（魔法书）：支持 .json / .wld（SillyTavern 格式）与 .csv（关键词<TAB>内容）
+case 'wi_import': {
+    // 文件来源：multipart 上传 或 原始文本字段
+    $text = '';
+    $ext = '';
+    $name = '';
+    if (!empty($_FILES['file']['tmp_name'])) {
+        $name = $_FILES['file']['name'];
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $text = file_get_contents($_FILES['file']['tmp_name']);
+    } else {
+        $b = read_json_body();
+        $text = (string)($b['content'] ?? '');
+        $name = (string)($b['name'] ?? '');
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    }
+    if ($text === '') json_exit(['error' => '未收到文件内容'], 400);
+    if (!in_array($ext, ['json', 'wld', 'csv'], true) && $ext !== '') {
+        json_exit(['error' => '仅支持 .json / .wld / .csv 世界书文件'], 400);
+    }
+    $charId = !empty($_GET['character_id']) ? (int)$_GET['character_id']
+             : (!empty($_POST['character_id']) ? (int)$_POST['character_id'] : null);
+    // 校验角色归属（Fail-Closed：指定了角色但非本人所有则拒绝）
+    if ($charId && !character_get(db(), $uid, $charId)) json_exit(['error' => '角色不存在'], 404);
+    try {
+        [$title, $entries] = worldinfo_from_text($text, $ext);
+    } catch (RuntimeException $e) {
+        json_exit(['error' => $e->getMessage()], $e->getCode());
+    }
+    if (!$entries) json_exit(['error' => '该世界书没有可导入的条目（缺少有效 content）'], 400);
+    $row = worldinfo_insert(db(), $uid, $title, $entries, $charId, 1);
+    json_exit(['ok' => true, 'book' => [
+        'id' => (int)$row['id'], 'title' => $row['title'],
+        'entries' => count($entries), 'character_id' => $charId,
+    ]]);
+    // no break
+}
+
 // ================= 流式对话（SSE） =================
 case 'chat_send':
 case 'chat_regenerate':
@@ -639,6 +677,13 @@ function sse_chat(bool $withUserMsg, array $user, int $uid): void {
     header('Cache-Control: no-cache');
     header('X-Accel-Buffering: no');
 
+    // 关键：php.ini 的 output_buffering=4096 会在 php -S / Apache 下把整段 SSE 攒进
+    // 输出缓冲，直到脚本结束或满 4KB 才一次性发出——只调 flush() 无效（实测：全部事件
+    // 在 426ms 一次性到达，阶段提示/流式心跳都看不到）。必须关闭全部缓冲层 + 开启
+    // implicit flush，SSE 事件才能真正逐块到达前端（实测修复后逐块：@41/839/1639ms）。
+    while (ob_get_level()) { @ob_end_flush(); }
+    @ob_implicit_flush(true);
+
     $b = read_json_body();
     $chatId = (int)($b['chat_id'] ?? 0);
     $db = db();
@@ -701,9 +746,21 @@ function sse_chat(bool $withUserMsg, array $user, int $uid): void {
     // ---- SSE 开始 ----
     echo ": open\n\n"; flush();
 
+    // 阶段状态提示：告诉用户当前在"整理上下文"，而非假秒表。
+    // 纯新增 SSE 事件（data:{status}），不影响 delta/done/error 协议，前端向后兼容。
+    echo 'data: ' . json_encode(['status' => '准备中'], JSON_UNESCAPED_UNICODE) . "\n\n";
+    flush();
+
     $full = '';
+    $firstTok = false;
     try {
-        $full = llm_stream($pm, $settings, function (string $delta): void {
+        $full = llm_stream($pm, $settings, function (string $delta) use (&$firstTok): void {
+            if (!$firstTok) {
+                // 首个 token 到达前的最后一个真实阶段：模型开始输出。
+                $firstTok = true;
+                echo 'data: ' . json_encode(['status' => '思考中'], JSON_UNESCAPED_UNICODE) . "\n\n";
+                flush();
+            }
             echo 'data: ' . json_encode(['delta' => $delta], JSON_UNESCAPED_UNICODE) . "\n\n";
             flush();
         });

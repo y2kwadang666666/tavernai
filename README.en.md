@@ -1,6 +1,6 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-**Version 1.0.0** · Pure PHP + MySQL · Zero Composer dependencies
+**Version 1.1.0** · Pure PHP + MySQL · Zero Composer dependencies
 
 > [中文](README.md) · English
 

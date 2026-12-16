@@ -94,6 +94,10 @@ textarea{resize:vertical;line-height:1.55}
 .msg .bubble{background:var(--ai-bubble);border:1px solid var(--border);border-radius:12px;padding:10px 14px;line-height:1.65;word-break:break-word;white-space:pre-wrap;font-size:var(--fs-msg,15px)}
 .msg.user .bubble{background:var(--user-bubble)}
 .msg .m-name{font-size:11px;color:var(--accent);margin-bottom:4px;font-weight:bold}
+/* 阶段状态提示：气泡顶部一行小灰字，告知系统当前阶段（准备中/思考中）。
+   真实阶段提示而非假秒表；轻微脉动暗示"进行中"。delta 到达后由 JS 隐藏。 */
+.msg .msg-status{font-size:11px;color:var(--text-dim,#8a7a66);margin-bottom:4px;opacity:.85;animation:status-pulse 1.4s ease-in-out infinite}
+@keyframes status-pulse{0%,100%{opacity:.55}50%{opacity:.95}}
 .msg .m-acts{display:flex;gap:4px;margin-top:6px;opacity:0;transition:.15s;flex-wrap:wrap;align-items:center}
 .msg:hover .m-acts{opacity:1}
 .m-acts button{background:transparent;border:none;color:var(--text-dim);font-size:11px;padding:2px 6px;border-radius:6px}
