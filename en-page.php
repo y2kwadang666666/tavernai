@@ -73,7 +73,11 @@ function switchLang(v){
       <div class="chat-list" id="chatList"></div>
     </div>
     <div class="side-panel hidden" id="panelWorld">
-      <div class="panel-actions"><button class="btn btn-primary btn-sm" id="btnNewWI">＋ New World Book</button></div>
+      <div class="panel-actions">
+        <button class="btn btn-primary btn-sm" id="btnNewWI">＋ New World Book</button>
+        <button class="btn btn-sm" id="btnImportWI">📥 Import</button>
+        <input type="file" id="wiImportFile" accept=".json,.wld,.csv" class="hidden">
+      </div>
       <div class="wi-list" id="wiList"></div>
     </div>
     <div class="side-panel hidden" id="panelSettings">

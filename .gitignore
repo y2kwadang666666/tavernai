@@ -10,6 +10,9 @@ uploads/*
 *.bak-*
 _*.log
 
+# 本地打包发布产物（不进版本库，发布时单独打 zip）
+*.zip
+
 # PHP / IDE 杂项
 .DS_Store
 Thumbs.db

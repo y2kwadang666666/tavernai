@@ -462,3 +462,102 @@ function character_translate(PDO $db, int $uid, int $charId, array $settings): a
     $db->prepare('UPDATE characters SET ' . implode(', ', $sets) . ', updated_at = NOW() WHERE id = ? AND user_id = ?')->execute($vals);
     return ['status' => 'ok', 'name' => $out['name'] ?? $c['name'], 'fields' => count($sets) - 1];
 }
+
+// ================= 世界书（魔法书）导入 =================
+/**
+ * 解析世界书文件 → 归一化 entries 数组。
+ *
+ * 用途：把外部世界书（SillyTavern 世界书 / 本系统导出 / 简易 CSV）导入为本系统
+ * worldinfo 表的 entries 结构。导入后的世界书由 prompt_worldinfo()（lib/prompt.php:14）
+ * 在对话时扫描关键词/常驻位注入 [Lore] 提示词，是"魔法书"生效的唯一链路。
+ *
+ * 支持的输入（$text 为文件原始文本，$ext 为扩展名小写）：
+ *   1. SillyTavern 世界书（.json / .wld）——标准格式，条目位于 data.entries：
+ *        { "name": "书名", "entries": [
+ *            { "key": "关键词1, 关键词2", "content": "注入内容",
+ *              "constant": false, "enabled": true, "order": 0 } ] }
+ *      字段映射（兼容 ST 多版本命名）：
+ *        keys   <- key / keys / keywords        （字符串"逗号分隔"或数组均可）
+ *        content<- content / content / comment  （注入正文，缺失则跳过该条）
+ *        constant<- constant（true 时无需关键词常驻注入）
+ *        enabled <- enabled（缺省 true）
+ *      兼容两种包裹：顶层直接 {entries:[]}，或 {data:{entries:[]}}。
+ *   2. 本系统导出格式——{entries: [{keys:[...], content, constant, enabled}]}
+ *      （keys 已是数组，直接透传）。
+ *   3. 简易 CSV（.csv，无表头）——每行: 关键词(逗号分隔,可空) <TAB> 注入内容
+ *      用制表符分隔以避免与关键词内部的逗号冲突。
+ *
+ * 返回：[title, entries]
+ *   title   : 书名（ST 取 name；CSV 默认 "导入世界书"）
+ *   entries : [{keys:[...], content:string, constant:bool, enabled:bool}]
+ *   entries 中 content 为空的条目被剔除（无内容的世界书条目无意义）。
+ * 关联：写入由 api.php 的 wi_import 调 worldinfo_insert() 完成（本文件下方）。
+ * 不可破坏：本函数只读解析、不改任何已有表结构；prompt_worldinfo() 对 entries 的
+ *   消费口径（keys 数组 / content / constant / enabled）与本函数输出完全一致。
+ */
+function worldinfo_from_text(string $text, string $ext): array {
+    $title = '导入世界书';
+    $entries = [];
+
+    if ($ext === 'csv') {
+        // 简易 CSV：每行 "关键词<TAB>内容"，关键词逗号分隔、可空
+        foreach (preg_split('/\r?\n/', $text) as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+            $pos = strpos($line, "\t");
+            $keysStr = $pos !== false ? substr($line, 0, $pos) : '';
+            $content = $pos !== false ? substr($line, $pos + 1) : $line;
+            $content = trim($content);
+            if ($content === '') continue;
+            $keys = array_values(array_filter(array_map('trim', explode(',', $keysStr)), fn($s) => $s !== ''));
+            $entries[] = ['keys' => $keys, 'content' => $content,
+                          'constant' => $keys === [] ? true : false, 'enabled' => true];
+        }
+        return [$title, $entries];
+    }
+
+    // .json / .wld / 其它：按 JSON 解析
+    $j = json_decode($text, true);
+    if (!is_array($j)) throw new RuntimeException('解析失败：不是有效的 JSON 世界书', 400);
+
+    // 兼容包裹层：{data:{...}} / 顶层平铺
+    if (isset($j['data']) && is_array($j['data'])) $j = array_merge($j, $j['data']);
+    $title = trim((string)($j['name'] ?? $j['title'] ?? $title));
+    if ($title === '') $title = '导入世界书';
+
+    $rawEntries = $j['entries'] ?? [];
+    if (!is_array($rawEntries)) $rawEntries = [];
+    foreach ($rawEntries as $e) {
+        if (!is_array($e)) continue;
+        // keys：兼容 string("a, b") / array / 别名 key|keys|keywords
+        $keysRaw = $e['keys'] ?? $e['key'] ?? $e['keywords'] ?? [];
+        if (is_string($keysRaw)) {
+            $keys = array_filter(array_map('trim', explode(',', $keysRaw)), fn($s) => $s !== '');
+        } else {
+            $keys = array_values(array_filter(array_map('strval', is_array($keysRaw) ? $keysRaw : [$keysRaw]),
+                                              fn($s) => trim($s) !== ''));
+        }
+        // content：兼容 content / comment 别名
+        $content = trim((string)($e['content'] ?? $e['comment'] ?? ''));
+        if ($content === '') continue; // 无内容条目无意义，剔除
+        $entries[] = [
+            'keys'     => array_values($keys),
+            'content'  => $content,
+            'constant' => !empty($e['constant']),
+            'enabled'  => empty($e['enabled']) ? false : true,
+        ];
+    }
+    return [$title, $entries];
+}
+
+/** 写入 worldinfo 行（导入/共用），返回完整行 */
+function worldinfo_insert(PDO $db, int $uid, string $title, array $entries, ?int $charId = null, int $enabled = 1): array {
+    $db->prepare('INSERT INTO worldinfo (user_id, character_id, title, entries, enabled, created_at)
+                  VALUES (?, ?, ?, ?, ?, NOW())')
+        ->execute([$uid, $charId, $title,
+            json_encode(array_values($entries), JSON_UNESCAPED_UNICODE), $enabled]);
+    $stmt = $db->prepare('SELECT * FROM worldinfo WHERE id = ?');
+    $stmt->execute([(int)$db->lastInsertId()]);
+    $row = $stmt->fetch();
+    return $row ?: ['id' => (int)$db->lastInsertId(), 'title' => $title];
+}

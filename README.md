@@ -1,6 +1,6 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-**Version 1.0.0** · Pure PHP + MySQL · Zero Composer dependencies
+**Version 1.1.0** · Pure PHP + MySQL · Zero Composer dependencies
 
 > A self-hosted, tavern-style AI roleplay chat site — character cards, group chat, world book, long-term memory, local-model backends.
 > **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).

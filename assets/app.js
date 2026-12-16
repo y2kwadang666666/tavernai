@@ -483,6 +483,19 @@ function renderWIList() {
 }
 $('#btnNewWI').onclick = () => openWI(null);
 
+// 导入世界书（魔法书）：.json / .wld（SillyTavern 格式）或 .csv（关键词<TAB>内容）
+$('#btnImportWI').onclick = () => $('#wiImportFile').click();
+$('#wiImportFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('file', f); fd.append('action', 'wi_import');
+  try {
+    const j = await api('wi_import', fd);
+    await loadWI(); renderWIList();
+    toast('已导入世界书：' + j.book.title + '（' + j.book.entries + ' 条）');
+  } catch (err) { toast(err.message, true); }
+  e.target.value = '';
+};
+
 function openWI(id) {
   state.editingWiId = id;
   const w = id ? state.wi.find(x => x.id === id) : null;
@@ -777,6 +790,30 @@ async function streamGeneration(body) {
   let shown = '';        // 已显示的内容（限速揭示）
   let queue = '';        // 待揭示缓冲
   let revealTimer = null;
+  // 阶段状态提示：气泡顶部一行小灰字，告诉用户系统在干嘛（真实阶段，非假秒表）。
+  // 后端 SSE 推 {status} 事件时显示；首个 delta 到达后淡出（见下方 ev.status / ev.delta 分支）。
+  const statusEl = document.createElement('div');
+  statusEl.className = 'msg-status';
+  statusEl.style.display = 'none';
+  // 注意：placeholder.innerHTML 是嵌套结构 placeholder > div > (.m-name + .bubble)，
+  // .m-name 是内层 div 的直接子节点，不是 placeholder 的直接子节点。
+  // 对 placeholder 调 insertBefore(statusEl, .m-name) 会抛
+  // "The node before which the new node is to be inserted is not a child of this node"（每次生成必抛）。
+  // 必须用 .m-name 的父节点（内层 div）来插。
+  const mNameEl = placeholder.querySelector('.m-name');
+  mNameEl.parentNode.insertBefore(statusEl, mNameEl);
+  // 关键防护：statusEl 可能随 placeholder 被 remove()/openChat 重渲染而脱离文档树。
+  // 操作前必须确认 isConnected（仍在 DOM），否则对悬空节点做样式/DOM 操作会抛
+  // "Failed to execute 'insertBefore' on 'Node'" 等异常。
+  const showStatus = (txt) => {
+    if (!statusEl.isConnected) return;   // 节点已脱离文档，静默跳过
+    statusEl.textContent = txt;
+    statusEl.style.display = 'block';
+  };
+  const hideStatus = () => {
+    if (!statusEl.isConnected) return;   // 同上，避免操作悬空节点
+    statusEl.style.display = 'none';
+  };
   const CHARS_PER_TICK = 3;   // 每 25ms 吐 3 字 ≈ 120 字/秒，视觉上逐字流动
   const TICK_MS = 25;
 
@@ -820,7 +857,12 @@ async function streamGeneration(body) {
         if (!line) continue;
         const ev = JSON.parse(line.slice(6));
         if (ev.error) throw new Error(ev.error);
+        if (ev.status) {
+          // 阶段提示：显示当前真实阶段（准备中 / 思考中），delta 到来后自动淡出。
+          showStatus('⏳ ' + ev.status + '…');
+        }
         if (ev.delta) {
+          hideStatus();   // 模型开始吐字，阶段提示淡出，进入逐字揭示
           acc += ev.delta;
           queue += ev.delta;
           renderStream();
@@ -828,6 +870,7 @@ async function streamGeneration(body) {
         if (ev.done) {
           // 生成完成：把队列剩余内容一次性补齐，避免最后突然跳一大段
           if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+          hideStatus();   // 收尾：确保状态行不残留到 openChat 重渲染
           shown = acc;
           bubbleEl.innerHTML = md(shown);
           scrollToBottom();
@@ -839,6 +882,7 @@ async function streamGeneration(body) {
       }
     }
   } catch (e) {
+    hideStatus();   // 异常/中止：移除 placeholder 前先收起状态行，避免残留或悬空操作
     if (e.name === 'AbortError') {
       toast('已停止生成');
       if (acc) { placeholder.remove(); await openChat(state.editingChatId); }

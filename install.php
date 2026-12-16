@@ -142,6 +142,50 @@ try {
     if (!is_dir(__DIR__ . '/uploads')) @mkdir(__DIR__ . '/uploads', 0777, true);
     $log[] = '✅ uploads 目录就绪';
 
+    // ---- DEMO 种子角色（仅全新安装时写入，绝不影响已有用户的数据/配置/对话）----
+    // 三重幂等保护，确保老库升级时绝不重复塞卡、不覆盖任何既有内容：
+    //   1) 仅当 characters 表完全为空时才插入（已有角色 = 老库/有用户数据 → 直接跳过）
+    //   2) 仅把 demo/ 目录里的 4 张 PNG 拷贝到 uploads/demo/（不覆盖已存在文件）
+    //   3) 每张卡只写角色自身字段，不触碰 users/settings/chats/memories/worldinfo
+    $seedFile = __DIR__ . '/demo_cards.php';
+    if (is_file($seedFile)) {
+        $existingChars = (int)$pdo->query('SELECT COUNT(*) FROM characters')->fetchColumn();
+        if ($existingChars === 0) {
+            // 先落盘头像：demo/ -> uploads/demo/（跳过已存在的，不覆盖）
+            $demoDir = __DIR__ . '/demo';
+            $upDir = __DIR__ . '/uploads/demo';
+            if (!is_dir($upDir)) @mkdir($upDir, 0777, true);
+            $copied = 0;
+            if (is_dir($demoDir)) {
+                foreach (glob($demoDir . '/*.png') as $src) {
+                    $dst = $upDir . '/' . basename($src);
+                    if (!is_file($dst)) { @copy($src, $dst) && $copied++; }
+                }
+            }
+            // 再写角色卡
+            $demoCards = include $seedFile;
+            $uid = (int)$pdo->query('SELECT id FROM users ORDER BY id LIMIT 1')->fetchColumn();
+            $ins = $pdo->prepare('INSERT INTO characters
+                (user_id, name, avatar, cover, description, personality, scenario, first_message,
+                 alt_greetings, example_dialogue, system_prompt, post_history, creator_notes,
+                 tags, intro, native_lang, favorite, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())');
+            $inserted = 0;
+            foreach ($demoCards as $c) {
+                $ins->execute([
+                    $uid, $c['name'], $c['avatar'], $c['cover'], $c['description'],
+                    $c['personality'], $c['scenario'], $c['first_message'], $c['alt_greetings'],
+                    $c['example_dialogue'], $c['system_prompt'], $c['post_history'],
+                    $c['creator_notes'], $c['tags'], $c['intro'], $c['native_lang'], $c['favorite'],
+                ]);
+                $inserted++;
+            }
+            $log[] = "✅ 已写入 " . $inserted . " 张演示角色卡（2男2女，头像 " . $copied . " 张落盘到 uploads/demo/）";
+        } else {
+            $log[] = 'ℹ️ 检测到已有角色数据，跳过演示卡写入（保护现有内容）';
+        }
+    }
+
 } catch (Throwable $e) {
     $err = $e->getMessage();
 }
