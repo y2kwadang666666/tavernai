@@ -316,3 +316,73 @@ function llm_stream(array $messages, array $cfg, ?callable $onDelta = null): str
     }
     return $full;
 }
+
+/**
+ * 非流式对话（stream: false，直接拿完整 JSON 响应）。
+ * 用途：角色卡生成器（character_generate）等需要完整 JSON 输出的场景。
+ * 与 llm_stream 的区别：不走 NDJSON/SSE 流，直接解析 JSON 响应体。
+ */
+function llm_chat_nonstream(array $messages, array $cfg): string {
+    $isOllama = ($cfg['backend'] === 'ollama');
+    $url = llm_chat_url($cfg);
+    [$messages, ,] = llm_fit_context($messages, $cfg);
+
+    if ($isOllama) {
+        $body = [
+            'model'    => $cfg['model'],
+            'messages' => $messages,
+            'stream'   => false,
+            'options'  => [
+                'temperature' => (float)($cfg['temperature'] ?? 0.8),
+                'num_predict' => (int)($cfg['max_tokens'] ?? 512),
+            ],
+        ];
+    } else {
+        $body = [
+            'model'       => $cfg['model'],
+            'messages'    => $messages,
+            'temperature' => (float)($cfg['temperature'] ?? 0.8),
+            'max_tokens'  => (int)($cfg['max_tokens'] ?? 512),
+            'stream'      => false,
+        ];
+    }
+
+    $headers = ['Content-Type: application/json'];
+    if (!$isOllama && $cfg['api_key'] !== '') {
+        $headers[] = 'Authorization: Bearer ' . $cfg['api_key'];
+    }
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_POSTFIELDS     => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        CURLOPT_TIMEOUT        => 300,
+        CURLOPT_CONNECTTIMEOUT => 10,
+    ]);
+    $resp = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr  = curl_error($ch);
+    curl_close($ch);
+
+    if ($curlErr !== '') {
+        throw new RuntimeException('连接 AI 后端失败: ' . $curlErr);
+    }
+    if ($httpCode >= 400) {
+        throw new RuntimeException('AI 后端返回错误: HTTP ' . $httpCode . ' ' . $resp);
+    }
+
+    $j = json_decode($resp, true);
+    if (!is_array($j)) {
+        throw new RuntimeException('AI 响应解析失败: ' . mb_substr($resp, 0, 200));
+    }
+
+    if ($isOllama) {
+        $content = $j['message']['content'] ?? '';
+    } else {
+        $content = $j['choices'][0]['message']['content'] ?? ($j['choices'][0]['text'] ?? '');
+    }
+
+    return $content;
+}

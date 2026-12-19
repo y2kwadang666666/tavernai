@@ -507,45 +507,45 @@ function character_generate(PDO $db, int $uid, array $seed, array $settings): ar
     }
     if (!$suitObj) throw new RuntimeException('花色不存在', 400);
 
-    // 组 prompt（强制只输出 ST V2 JSON）
+    // 组 prompt（简化版，适配 4B 小模型 — 只要求 3 核心字段，其余前端补全）
     $seedHint = $suitObj['hint'] ?? '';
     $messages = [
         ['role' => 'system', 'content' =>
-            "You are a creative roleplay character card generator.\n"
-            . "Given a seed (suit + number), generate a COMPLETE original character card as a JSON object.\n"
-            . "Rules:\n"
-            . "- Output ONLY the JSON object, no markdown, no comments, no extra text.\n"
-            . "- Fields: name (string, 2~12 chars), description (string, 100~300 chars, 背景/外观/身份), "
-            . "personality (string, 50~200 chars, 性格/说话风格), scenario (string, 50~150 chars, 故事背景/世界观), "
-            . "first_message (string, 50~300 chars, 开场白，含动作描写 *...* 和对话), "
-            . "example_dialogue (string, 100~400 chars, 示例对话，含 {{user}}/{{char}} 占位符), "
-            . "creator_notes (string, 30~100 chars, 作者备注), "
-            . "alternate_greetings (array of 2~3 strings, 备选开场白).\n"
-            . "- Character must be ORIGINAL, not copying any existing IP.\n"
-            . "- Tone: immersive, detailed, roleplay-ready.\n"
-            . "- Language: Chinese (简体中文).\n"
-            . "- Suit theme: " . $suitObj['name'] . " (hint: " . $seedHint . ").\n"
-            . "- Number: " . $number . " (use this to vary the character's role/status).\n"
-            . "- Vary the character each time: different name, different background, different personality.\n"
-            . "JSON keys (exact): \"name\", \"description\", \"personality\", \"scenario\", \"first_message\", "
-            . "\"example_dialogue\", \"creator_notes\", \"alternate_greetings\"."],
+            "你是角色扮演角色卡生成器。根据种子生成一个原创角色，只输出 JSON。\n"
+            . "JSON 格式（必须包含这 3 个字段）:\n"
+            . "{\n"
+            . "  \"name\": \"角色名(2-12字)\",\n"
+            . "  \"description\": \"身份外貌背景(100-300字)\",\n"
+            . "  \"personality\": \"性格说话风格(50-200字)\"\n"
+            . "}\n"
+            . "规则: 只输出 JSON，以{开头以}结尾，不要任何其它文字。语言: 中文。"],
         ['role' => 'user', 'content' =>
-            "Seed: suit=" . $suitObj['name'] . " (" . $suitObj['symbol'] . "), number=" . $number . "\n"
-            . "Generate a complete original character card now. Output ONLY the JSON object."],
+            "种子: " . $suitObj['name'] . "（" . $seedHint . "）, 数字=" . $number . "\n"
+            . "生成一个独特的角色，只输出 JSON。"],
     ];
 
+    // 非流式调 Ollama（stream: false，直接拿 JSON 响应，不走 NDJSON 流）
     $cfg = $settings;
     $cfg['temperature'] = '0.9'; // 高随机性，每次展开不同
     $cfg['max_tokens']  = '4096';
-    $raw = llm_stream($messages, $cfg);
+    $raw = llm_chat_nonstream($messages, $cfg);
 
-    // 提取 JSON（容忍 ```json 围栏 + 首尾大括号）
+    // 提取 JSON（容忍 ```json 围栏 + 首尾大括号 + 小模型常见变体）
     $raw = trim($raw);
+    // 1. 去掉 markdown 围栏
     if (preg_match('/```(?:json)?\s*(.+?)\s*```/s', $raw, $mm)) $raw = $mm[1];
+    // 2. 找第一个 { 和最后一个 }
     $s = strpos($raw, '{'); $e = strrpos($raw, '}');
-    if ($s === false || $e === false || $e <= $s) throw new RuntimeException('AI 未返回有效 JSON');
-    $out = json_decode(substr($raw, $s, $e - $s + 1), true);
-    if (!is_array($out)) throw new RuntimeException('AI 返回的 JSON 解析失败');
+    if ($s === false || $e === false || $e <= $s) throw new RuntimeException('AI 未返回有效 JSON（找不到大括号）');
+    $jsonStr = substr($raw, $s, $e - $s + 1);
+    // 3. 尝试解析
+    $out = json_decode($jsonStr, true);
+    if (!is_array($out)) {
+        // 4. 容错：尝试修复常见小模型错误（尾逗号、单引号等）
+        $fixed = preg_replace('/,\s*([}\]])/', '$1', $jsonStr); // 去尾逗号
+        $out = json_decode($fixed, true);
+        if (!is_array($out)) throw new RuntimeException('AI 返回的 JSON 解析失败（容错后仍失败）');
+    }
 
     // 校验必填字段
     if (empty($out['name']) || empty($out['description'])) throw new RuntimeException('AI 返回缺少 name 或 description');
