@@ -464,6 +464,29 @@ function character_translate(PDO $db, int $uid, int $charId, array $settings): a
 }
 
 // ================= 缘定三生·命定抽卡生成器 =================
+
+/**
+ * 从 LLM 原始输出中提取并解析 JSON 对象（容忍 ```json 围栏 + 首尾大括号 + 尾逗号）。
+ * 用途：character_generate 分 2 次调 LLM，每次返回的原始文本都用本函数提取 JSON。
+ */
+function extractJson(string $raw): array {
+    $raw = trim($raw);
+    // 1. 去掉 markdown 围栏
+    if (preg_match('/```(?:json)?\s*(.+?)\s*```/s', $raw, $mm)) $raw = $mm[1];
+    // 2. 找第一个 { 和最后一个 }
+    $s = strpos($raw, '{'); $e = strrpos($raw, '}');
+    if ($s === false || $e === false || $e <= $s) throw new RuntimeException('AI 未返回有效 JSON（找不到大括号）');
+    $jsonStr = substr($raw, $s, $e - $s + 1);
+    // 3. 尝试解析
+    $out = json_decode($jsonStr, true);
+    if (!is_array($out)) {
+        // 4. 容错：去尾逗号
+        $fixed = preg_replace('/,\s*([}\]])/', '$1', $jsonStr);
+        $out = json_decode($fixed, true);
+        if (!is_array($out)) throw new RuntimeException('AI 返回的 JSON 解析失败（容错后仍失败）');
+    }
+    return $out;
+}
 /**
  * 根据随机种子（花色×数字）调用本地 LLM 展开成完整角色卡。
  *
@@ -507,9 +530,16 @@ function character_generate(PDO $db, int $uid, array $seed, array $settings): ar
     }
     if (!$suitObj) throw new RuntimeException('花色不存在', 400);
 
-    // 组 prompt（简化版，适配 4B 小模型 — 只要求 3 核心字段，其余前端补全）
+    // 分 2 次调 LLM（适配 4B 小模型：每次只生成 3 字段，降低输出复杂度）
+    // 第 1 次：核心 3 字段（name/description/personality）
+    // 第 2 次：扩展 3 字段（scenario/first_message/example_dialogue），带第 1 次上下文
     $seedHint = $suitObj['hint'] ?? '';
-    $messages = [
+    $cfg = $settings;
+    $cfg['temperature'] = '0.9'; // 高随机性，每次展开不同
+    $cfg['max_tokens']  = '4096';
+
+    // ===== 第 1 次调用：核心字段 =====
+    $messages1 = [
         ['role' => 'system', 'content' =>
             "你是角色扮演角色卡生成器。根据种子生成一个原创角色，只输出 JSON。\n"
             . "JSON 格式（必须包含这 3 个字段）:\n"
@@ -523,29 +553,32 @@ function character_generate(PDO $db, int $uid, array $seed, array $settings): ar
             "种子: " . $suitObj['name'] . "（" . $seedHint . "）, 数字=" . $number . "\n"
             . "生成一个独特的角色，只输出 JSON。"],
     ];
+    $raw1 = llm_chat_nonstream($messages1, $cfg);
+    $out1 = extractJson($raw1);
+    if (empty($out1['name']) || empty($out1['description'])) throw new RuntimeException('AI 第 1 次调用返回缺少 name 或 description');
 
-    // 非流式调 Ollama（stream: false，直接拿 JSON 响应，不走 NDJSON 流）
-    $cfg = $settings;
-    $cfg['temperature'] = '0.9'; // 高随机性，每次展开不同
-    $cfg['max_tokens']  = '4096';
-    $raw = llm_chat_nonstream($messages, $cfg);
+    // ===== 第 2 次调用：扩展字段（带第 1 次上下文）=====
+    $ctx = "角色名: " . $out1['name'] . "\n描述: " . $out1['description'] . "\n性格: " . $out1['personality'];
+    $messages2 = [
+        ['role' => 'system', 'content' =>
+            "你是角色扮演角色卡生成器。根据已有角色信息，补充生成以下 3 个字段，只输出 JSON。\n"
+            . "JSON 格式（必须包含这 3 个字段）:\n"
+            . "{\n"
+            . "  \"scenario\": \"故事背景世界观(50-150字)\",\n"
+            . "  \"first_message\": \"开场白含动作描写*...*(50-300字)\",\n"
+            . "  \"example_dialogue\": \"示例对话含{{user}}/{{char}}占位符(100-400字)\"\n"
+            . "}\n"
+            . "规则: 只输出 JSON，以{开头以}结尾，不要任何其它文字。语言: 中文。"],
+        ['role' => 'user', 'content' =>
+            "已有角色:\n" . $ctx . "\n\n"
+            . "种子: " . $suitObj['name'] . "（" . $seedHint . "）, 数字=" . $number . "\n"
+            . "请补充 scenario、first_message、example_dialogue 三个字段，只输出 JSON。"],
+    ];
+    $raw2 = llm_chat_nonstream($messages2, $cfg);
+    $out2 = extractJson($raw2);
 
-    // 提取 JSON（容忍 ```json 围栏 + 首尾大括号 + 小模型常见变体）
-    $raw = trim($raw);
-    // 1. 去掉 markdown 围栏
-    if (preg_match('/```(?:json)?\s*(.+?)\s*```/s', $raw, $mm)) $raw = $mm[1];
-    // 2. 找第一个 { 和最后一个 }
-    $s = strpos($raw, '{'); $e = strrpos($raw, '}');
-    if ($s === false || $e === false || $e <= $s) throw new RuntimeException('AI 未返回有效 JSON（找不到大括号）');
-    $jsonStr = substr($raw, $s, $e - $s + 1);
-    // 3. 尝试解析
-    $out = json_decode($jsonStr, true);
-    if (!is_array($out)) {
-        // 4. 容错：尝试修复常见小模型错误（尾逗号、单引号等）
-        $fixed = preg_replace('/,\s*([}\]])/', '$1', $jsonStr); // 去尾逗号
-        $out = json_decode($fixed, true);
-        if (!is_array($out)) throw new RuntimeException('AI 返回的 JSON 解析失败（容错后仍失败）');
-    }
+    // 合并两次结果
+    $out = array_merge($out1, $out2);
 
     // 校验必填字段
     if (empty($out['name']) || empty($out['description'])) throw new RuntimeException('AI 返回缺少 name 或 description');

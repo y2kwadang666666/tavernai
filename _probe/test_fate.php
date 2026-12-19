@@ -55,7 +55,7 @@ if ($s['model'] === '' || strpos($s['api_base'], '11434') === false) {
 
 // 3. 抽卡测试
 echo "\n=== 3. 抽卡测试（fate_generate）===\n";
-$roll = api($base, 'fate_generate');
+$roll = api($base, 'fate_generate', null, null, $cookieFile);
 if ($roll['code'] !== 200) {
     die("抽卡失败: " . json_encode($roll, JSON_UNESCAPED_UNICODE) . "\n");
 }
