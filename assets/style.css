@@ -271,10 +271,8 @@ body[data-theme="city"]{ --bg:#080b16; --panel:#101527; --panel2:#1a2140; --bord
 .fate-card-desc{font-size:13px;color:var(--text);line-height:1.5;overflow-y:auto;flex:1}
 .fate-card-meta{font-size:12px;color:var(--text-dim);line-height:1.5}
 .fate-loading{
-  position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:12px;
-  color:var(--text-dim);font-size:13px;
-  background:rgba(20,15,12,.55);border-radius:12px;z-index:5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  color:var(--text-dim);font-size:13px;padding-top:16px;
 }
 .fate-spinner{
   width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);

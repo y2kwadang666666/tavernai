@@ -178,10 +178,10 @@ function switchLang(v){
           <div class="fate-card-desc" id="fateCharDesc"></div>
           <div class="fate-card-meta" id="fateCharMeta"></div>
         </div>
-        <div class="fate-loading hidden" id="fateLoading">
-          <div class="fate-spinner"></div>
-          <div>正在展开你的命定角色…</div>
-        </div>
+      </div>
+      <div class="fate-loading hidden" id="fateLoading">
+        <div class="fate-spinner"></div>
+        <div>正在展开你的命定角色…</div>
       </div>
     </div>
     <div class="modal-foot">
