@@ -180,7 +180,7 @@ function switchLang(v){
         </div>
         <div class="fate-loading hidden" id="fateLoading">
           <div class="fate-spinner"></div>
-          <div>AI 正在展开你的命定角色…</div>
+          <div>正在展开你的命定角色…</div>
         </div>
       </div>
     </div>
