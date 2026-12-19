@@ -1,11 +1,28 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-**Version 1.1.0** · Pure PHP + MySQL · Zero Composer dependencies
+**Version 1.5.0** · Pure PHP + MySQL · Zero Composer dependencies
 
 > [中文](README.md) · English
 
 A self-hosted, tavern-style AI roleplay chat site, compatible with the Character Tavern / SillyTavern character card format and tavern-style workflow.
 **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
+
+---
+
+## 🎴 What's new in v1.5.0
+
+**Fate Three-Lives (缘定三生) — AI card generation.** A new one-click "Fate" button on the Character panel rolls a random 8-direction seed (Fantasy / Sci-Fi / Wuxia / Modern / Cthulhu Horror / Historical / Post-Apocalyptic / Xianxia) with a random 1–5 digit number, then asks your **local model** to write a full character card (name, description, personality, scenario, first message, example dialogue) in two stages. The drawn card shows the suit symbol + number + direction; click **"Keep in Library"** to import it into your character list, or **"Discard"** to roll again. **No cloud API, no paid service** — the entire card is written by the local model you already have configured.
+
+**New character creation.** A dedicated **"New Character"** button on the Character panel lets you build a blank card from scratch — name, description, personality, scenario, first message, portrait — without going through import or the Fate flow. Useful when you want a card that is purely yours.
+
+**Character editing.** Every character card in the list now has an **✏️ edit button** that opens the same editor used for new cards — change the name, description, personality, scenario, first message, greeting, avatar, or cover and Save. This closes the previous gap where imported cards had no in-app edit path.
+
+| Fate — roll (random 8-direction seed) | Fate — drawn card | Character editor |
+|---|---|---|
+| ![Fate Three-Lives — card back with a random number](assets/screenshots/fate-draw-roll.png) | ![Fate Three-Lives — the generated card](assets/screenshots/fate-draw-result.png) | ![Character editor — edit any field](assets/screenshots/character-editor.png) |
+| One "Fate" click rolls a direction + number (e.g. Xianxia · 64940) | The local model writes the full card — name / description / personality / scenario / first message / example dialogue | ✏️ opens the same editor; change any field and Save |
+
+> **In one line**: ① Fate card draw (AI generation) ② New character from blank ③ In-app edit button on every card. Everything else — world book, chat, group chat, memory, translation, local-model backends — is unchanged from v1.1.0.
 
 ---
 
@@ -32,7 +49,9 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 
 | Module | What it does |
 |---|---|
-| Character cards | Create / edit / delete / favorite; **SillyTavern V2/V3 import & export (JSON + embedded PNG)**; PNG cards auto-set as avatar / cover |
+| Character cards | Create / edit / delete / favorite; **SillyTavern V2/V3 import & export (JSON + embedded PNG)**; PNG cards auto-set as avatar / cover; **✏️ in-app edit on every card** (v1.5.0) |
+| **Fate Three-Lives 缘定三生** (v1.5.0) | **One-click AI card generation**: rolls a random 8-direction seed (Fantasy / Sci-Fi / Wuxia / Modern / Cthulhu Horror / Historical / Post-Apocalyptic / Xianxia) + 1–5 digit number, asks the **local model** to write the full card in two stages, then "Keep in Library" imports it. No cloud API. |
+| **New character 新建角色** (v1.5.0) | A dedicated button opens a blank card form — name / description / personality / scenario / first message / portrait — without going through import or Fate. |
 | Bulk import | One-line CLI import of a whole directory: `php import_cards.php "path/to/cards" <user_id>` (auto-dedup) |
 | Chat | **SSE token-by-token streaming**, edit / delete messages, **re-roll (Swipe version switch ◀▶)** |
 | AI backends | Switch anytime: **OpenAI-compatible** (llama.cpp server / vLLM / OpenRouter / OpenAI…), **native Ollama**; auto-detect backend type, one-click fetch model list |
@@ -50,9 +69,9 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 
 ### Option A — Portable Package (one-click, no setup)
 
-The **v1.1.0 portable release** bundles everything you need — no PHP, no MySQL, no Composer to install:
+The **v1.5.0 portable release** bundles everything you need — no PHP, no MySQL, no Composer to install:
 
-1. Download **`tavernai-v1.1.0-portable.zip`** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.1.0) (~645 MB)
+1. Download **`tavernai-v1.5.0-portable.zip`** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) (~645 MB)
 2. Extract to any folder (e.g. `D:\TavernAI`)
 3. Double-click **`启动酒馆.bat`** — it starts MySQL (port 3307) + PHP (port 8989), imports the 658 bundled character cards, and opens your browser at `http://127.0.0.1:8989/`
 4. Log in with `admin / admin123`, then change the password in Settings

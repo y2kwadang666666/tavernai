@@ -1,8 +1,8 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-**Version 1.1.0** · Pure PHP + MySQL · Zero Composer dependencies
+**Version 1.5.0** · Pure PHP + MySQL · Zero Composer dependencies
 
-> A self-hosted, tavern-style AI roleplay chat site — character cards, group chat, world book, long-term memory, local-model backends.
+> A self-hosted, tavern-style AI roleplay chat site — character cards, group chat, world book, long-term memory, local-model backends, AI card generation.
 > **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
 
 [English](#english) · [中文](#中文)
@@ -18,6 +18,23 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
 A self-hosted, tavern-style AI roleplay chat site, compatible with the Character Tavern / SillyTavern character card format and tavern-style workflow. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
+
+### 🎴 What's new in v1.5.0
+
+**Fate Three-Lives (缘定三生) — AI card generation**: a new one-click "Fate" button on the Character panel rolls a random 8-direction seed (Fantasy / Sci-Fi / Wuxia / Modern / Cthulhu Horror / Historical / Post-Apocalyptic / Xianxia) with a random 1–5 digit number, then asks your **local model** to generate a full character card (name, description, personality, scenario, first message, example dialogue) in two stages. The drawn card shows the suit symbol + number + direction; click "Keep in Library" to import it into your character list, or "Discard" to roll again. **No cloud API, no paid service** — the entire card is written by the model you already have.
+
+**New character creation (新建角色)**: a dedicated "New Character" button on the Character panel lets you build a blank card from scratch — enter a name, description, personality, scenario, first message, upload a portrait — without going through import or the Fate flow. Useful when you want a card that is purely yours.
+
+**Character editing (角色编辑)**: every character card in the list now has an ✏️ edit button. Open it to tweak the name, description, personality, scenario, first message, greeting, or swap the avatar / cover — fixes the previous gap where imported cards had no in-app edit path.
+
+| Fate — roll (random 8-direction seed) | Fate — drawn card | Character editor |
+|---|---|---|
+| ![Fate Three-Lives — card back with a random number](assets/screenshots/fate-draw-roll.png) | ![Fate Three-Lives — the generated card](assets/screenshots/fate-draw-result.png) | ![Character editor — edit any field](assets/screenshots/character-editor.png) |
+| One "Fate" click rolls a direction + number (e.g. Xianxia · 64940) | The local model writes the full card — name / description / personality / scenario / first message / example dialogue | ✏️ opens the same editor used for new cards; change any field and Save |
+
+> **What changed, at a glance**: ① 缘定三生抽卡 (AI card generation) ② 新建角色 (new character from blank) ③ 角色编辑 (in-app edit button on every card). Everything else — world book, chat, group chat, memory, translation, local-model backends — is unchanged from v1.1.0.
+
+---
 
 ### ⭐ Chat in your native language — built-in card translation
 
@@ -42,7 +59,7 @@ TavernAI solves this with **built-in, whole-card translation** — it's a first-
 
 No Node ecosystem, no build step, no `npm install`, no Docker. TavernAI is **pure PHP + MySQL with zero Composer dependencies**:
 
-- **One-click portable package.** Download the **v1.1.0 portable release** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.1.0) — it bundles everything: PHP 8.3 runtime, MySQL 5.7 runtime, 658 character cards, and a one-click `启动酒馆.bat` (Windows). Extract, double-click, done. No PHP, no MySQL, no Composer to install.
+- **One-click portable package.** Download the **v1.5.0 portable release** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) — it bundles everything: PHP 8.3 runtime, MySQL 5.7 runtime, 658 character cards, and a one-click `启动酒馆.bat` (Windows). Extract, double-click, done. No PHP, no MySQL, no Composer to install.
 - **Source-only path.** Prefer to bring your own PHP/MySQL? Clone this repo, drop into your web root (or run `php -S 0.0.0.0:8989 -t .`), open `install.php` — the database, tables and a default account are created in one click.
 - **Nothing to configure by default.** Sensible defaults out of the box; you only touch `.env` if your MySQL isn't on `127.0.0.1:3306`.
 - **No build chain, no lockfiles, no node_modules.** The backend is plain PHP + a few lines of cURL — edit a file and it takes effect immediately. No bundler, no cache to bust, no "why did my change not apply".
@@ -55,6 +72,8 @@ No Node ecosystem, no build step, no `npm install`, no Docker. TavernAI is **pur
 This isn't a read-only demo or a work in progress — it's a **feature-complete, day-to-day usable** version. Everything below is **built and working** (not a roadmap):
 
 - **Character cards**: SillyTavern V2/V3 import/export (JSON + embedded PNG), bulk import, favorites, multi-image
+- **🎴 Fate Three-Lives (v1.5.0)**: one-click AI card generation — random 8-direction seed + number, local model writes the full card, "Keep in Library" to import
+- **✏️ New character / edit (v1.5.0)**: dedicated "New Character" button for blank cards + in-app ✏️ edit on every card
 - **Chat**: SSE token streaming, edit / delete messages, Swipe re-roll (multi-version switch)
 - **Group chat**: multiple characters on stage, turn-based or random speaker
 - **World book**: keyword-triggered + always-on injection, bound to a character or global
@@ -117,7 +136,9 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 
 | Module | What it does |
 |---|---|
-| Character cards | Create / edit / delete / favorite; **SillyTavern V2/V3 import & export (JSON + embedded PNG)**; PNG cards auto-set as avatar / cover |
+| Character cards | Create / edit / delete / favorite; **SillyTavern V2/V3 import & export (JSON + embedded PNG)**; PNG cards auto-set as avatar / cover; **✏️ in-app edit on every card** (v1.5.0) |
+| **Fate Three-Lives 缘定三生** (v1.5.0) | **One-click AI card generation**: rolls a random 8-direction seed (Fantasy / Sci-Fi / Wuxia / Modern / Cthulhu Horror / Historical / Post-Apocalyptic / Xianxia) + 1–5 digit number, asks the **local model** to write the full card in two stages (core + extension), then "Keep in Library" imports it. No cloud API — uses your existing backend. |
+| **New character 新建角色** (v1.5.0) | A dedicated button opens a blank card form — name / description / personality / scenario / first message / portrait — without going through import or Fate. |
 | Bulk import | One-line CLI import of a whole directory: `php import_cards.php "path/to/cards" <user_id>` (auto-dedup) |
 | Chat | **SSE token-by-token streaming**, edit / delete messages, **re-roll (Swipe version switch ◀▶)** |
 | AI backends | Switch anytime: **OpenAI-compatible** (llama.cpp server / vLLM / OpenRouter / OpenAI…), **native Ollama**; auto-detect backend type, one-click fetch model list |
@@ -255,6 +276,23 @@ tavern/
 一套自托管的「酒馆类」AI 角色扮演聊天站，兼容 Character Tavern / SillyTavern 的角色卡格式与酒馆式交互习惯。
 **纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
 
+### 🎴 v1.5.0 更新了什么
+
+**缘定三生抽卡（AI 生成角色卡）**：角色面板新增一键「🎴 缘定三生」按钮。点一下随机抽一个 8 方向种子（奇幻 / 科幻赛博 / 武侠 / 现代都市 / 克苏鲁恐怖 / 历史架空 / 末世废土 / 仙侠修真）+ 一个 1~5 位随机数字，然后调用你的**本地模型**两阶段生成完整角色卡（姓名 / 描述 / 性格 / 场景 / 开场白 / 示例对话）。牌面上显示方向符号 + 数字，点「收下入库」导入卡库，点「弃牌」重抽。**不经过任何云端 API，不花钱**——整张卡都由你已经接上的本地模型写出来。
+
+**新建角色**：角色面板新增独立的「＋ 新建角色」按钮，不经过导入、不经过抽卡，直接从空白表单开始——填姓名、描述、性格、场景、开场白、上传头像，做一张**完全属于你自己**的卡。
+
+**角色编辑**：角色列表里每一张卡都新增了 ✏️ 编辑按钮，点开可以改姓名 / 描述 / 性格 / 场景 / 开场白 / 大厅介绍 / 头像 / 封面——补上了之前导入卡没有站内编辑入口的缺口。
+
+| 缘定三生 —— 抽牌（随机 8 方向种子） | 缘定三生 —— 抽中后的卡 | 角色编辑器 |
+|---|---|---|
+| ![缘定三生 —— 牌背随机数字](assets/screenshots/fate-draw-roll.png) | ![缘定三生 —— AI 生成的完整角色卡](assets/screenshots/fate-draw-result.png) | ![角色编辑器 —— 任意字段可改](assets/screenshots/character-editor.png) |
+| 点一下"抽一缘"，随机出方向 + 数字（例如：仙侠修真 · 64940） | 本地模型写出完整卡——姓名 / 描述 / 性格 / 场景 / 开场白 / 示例对话 | ✏️ 打开与新卡共用同一个编辑器，改完点保存 |
+
+> **一句话总结**：① 缘定三生抽卡（AI 生成）② 新建角色（空白表单）③ 角色编辑（每张卡 ✏️ 按钮）。其余功能——世界书、聊天、群聊、记忆、翻译、本地模型——与 v1.1.0 完全一致，没有改动。
+
+---
+
 ### ⭐ 用母语聊天 —— 自带卡片翻译
 
 对**非英文玩家**来说，最头疼的事就一件：你加载了一张英文写的角色卡，却**读不懂**这个人设、性格、开场白——结果角色扮演根本"对不上味"。你只能瞎猜这个角色是谁，或者干脆放弃。
@@ -278,7 +316,7 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 
 没有 Node 生态、没有构建步骤、没有 `npm install`、没有 Docker。TavernAI 就是**纯 PHP + MySQL，零 Composer 依赖**：
 
-- **一键便携包。** 从 [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.1.0) 下载 **v1.1.0 便携包** —— 内含 PHP 8.3 运行时、MySQL 5.7 运行时、658 张角色卡、一键 `启动酒馆.bat`（Windows）。解压、双击、完事。不用装 PHP、不用装 MySQL、不用装 Composer。
+- **一键便携包。** 从 [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) 下载 **v1.5.0 便携包** —— 内含 PHP 8.3 运行时、MySQL 5.7 运行时、658 张角色卡、一键 `启动酒馆.bat`（Windows）。解压、双击、完事。不用装 PHP、不用装 MySQL、不用装 Composer。
 - **纯源码路径。** 想自带 PHP/MySQL？clone 本仓库，丢进 Web 根目录（或直接 `php -S 0.0.0.0:8989 -t .`），打开 `install.php` —— 数据库、表、默认账号**一键全自动建好**，不用手动建库建表。
 - **默认零配置。** 开箱就有合理默认值，只有当你的 MySQL 不在 `127.0.0.1:3306` 时才需要碰一下 `.env`。
 - **没有构建链、没有锁文件、没有 node_modules。** 后端就是纯 PHP + 几行 cURL —— 改一个文件立刻生效，不用打包、不用清缓存、不用纠结"为什么改动没生效"。
@@ -291,6 +329,8 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 这不是个只能看不能用的 demo，而是一个**功能完整、可日常使用**的版本，下面列的都是已经做好、能直接跑的东西（不是 roadmap）：
 
 - **角色卡**：SillyTavern V2/V3 导入导出（JSON + PNG 内嵌卡）、批量导入、收藏、多图
+- **🎴 缘定三生抽卡（v1.5.0 新增）**：一键 AI 生成角色卡——随机 8 方向种子 + 数字，本地模型两阶段写完整卡，「收下入库」导入卡库
+- **✏️ 新建角色 / 编辑（v1.5.0 新增）**：独立「＋ 新建角色」按钮做空白卡；每张卡都有 ✏️ 编辑按钮
 - **聊天**：SSE 流式逐字、消息编辑删除、Swipe 重 roll 多版本切换
 - **群聊**：多角色同场、轮流 / 随机发言
 - **世界书**：关键词触发 + 常驻注入、绑定单角色或全局
@@ -394,7 +434,9 @@ TavernAI 完全跑在**本地模型**上——llama.cpp、vLLM 或 Ollama 都在
 
 | 模块 | 功能 |
 |---|---|
-| 角色卡 | 新建 / 编辑 / 删除 / 收藏，**SillyTavern V2/V3 卡片导入导出（JSON + PNG 内嵌卡）**，PNG 卡自动设为头像 / 封面 |
+| 角色卡 | 新建 / 编辑 / 删除 / 收藏，**SillyTavern V2/V3 卡片导入导出（JSON + PNG 内嵌卡）**，PNG 卡自动设为头像 / 封面；**✏️ 每张卡都有编辑按钮**（v1.5.0） |
+| **🎴 缘定三生抽卡**（v1.5.0） | **一键 AI 生成角色卡**：随机抽 8 方向（奇幻 / 科幻赛博 / 武侠 / 现代都市 / 克苏鲁恐怖 / 历史架空 / 末世废土 / 仙侠修真）+ 1~5 位随机数字，本地模型两阶段写完整卡，「收下入库」导入。**不经过云端 API** |
+| **＋ 新建角色**（v1.5.0） | 独立按钮打开空白卡表单——姓名 / 描述 / 性格 / 场景 / 开场白 / 头像，不经过导入、不经过抽卡 |
 | 批量导入 | 命令行一键导入整个目录：`php import_cards.php "path/to/cards" <user_id>`（自动去重） |
 | 聊天 | **SSE 流式逐字输出**、消息编辑 / 删除、**重 roll（Swipe 多版本切换 ◀▶）** |
 | AI 后端 | 多后端随时切换：**OpenAI 兼容**（llama.cpp / vLLM / OpenRouter / OpenAI…）、**Ollama 原生**，自动探测后端类型，一键拉取模型列表 |
