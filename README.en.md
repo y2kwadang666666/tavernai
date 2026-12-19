@@ -71,14 +71,14 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 
 The **v1.5.0 portable release** bundles everything you need — no PHP, no MySQL, no Composer to install:
 
-1. Download **`tavernai-v1.5.0-portable.zip`** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) (~645 MB)
+1. Download **`tavernai-v1.5.0-portable.zip`** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0)
 2. Extract to any folder (e.g. `D:\TavernAI`)
-3. Double-click **`启动酒馆.bat`** — it starts MySQL (port 3307) + PHP (port 8989), imports the 658 bundled character cards, and opens your browser at `http://127.0.0.1:8989/`
+3. Double-click **`启动酒馆.bat`** — it starts MySQL (port 3307) + PHP (port 8989) and opens your browser at `http://127.0.0.1:8989/`
 4. Log in with `admin / admin123`, then change the password in Settings
 
-> Stop it with **`停止酒馆.bat`**. First run takes a few minutes to import the database.
+> Stop it with **`停止酒馆.bat`**.
 
-**What's inside:** PHP 8.3 runtime · MySQL 5.7 runtime · 658 character cards (酒馆人物/) · `tavern/` app code · `database/tavern_ai.sql` (38 MB pre-built DB) · `启动酒馆.bat` / `停止酒馆.bat` · `README.txt`
+**What's inside:** PHP 8.3 runtime · MySQL 5.7 runtime · `tavern/` app code · an **empty character library** (your cards only — nothing pre-baked) · `启动酒馆.bat` / `停止酒馆.bat` · `README.txt`
 
 ---
 
