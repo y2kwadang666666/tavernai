@@ -396,7 +396,7 @@ function openCharEditor(id = null) {
   const c = id ? state.chars.find(x => x.id === id) : null;
   $('#charModalTitle').textContent = c ? '编辑角色：' + c.name : '新建角色';
   const fill = async () => {
-    let full = c;
+    let full = c || {}; // 新建角色时 c=null，用空对象避免 null.name 抛错
     if (id) full = (await api('char_get&id=' + id)).character;
     $('#ceName').value = full.name || '';
     $('#ceDesc').value = full.description || '';
@@ -1421,6 +1421,11 @@ $('#fateDiscard').onclick = () => {
   fateReset();
   toast('已弃牌，可再抽一缘');
 };
+
+// ================= 弹窗通用关闭 =================
+$$('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden'); });
+});
 
 // ================= 启动 =================
 (async () => {
