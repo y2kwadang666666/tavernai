@@ -1369,10 +1369,11 @@ async function fateRoll() {
     const gender = /女|她|female/i.test(desc) ? '♀ 女' : /男|他|male/i.test(desc) ? '♂ 男' : '？ 未知';
     $('#fateCharGender').textContent = gender;
     $('#fateCharDesc').textContent = desc;
-    $('#fateCharMeta').innerHTML =
-      '<div><b>性格：</b>' + esc(fateCurrentCard.personality) + '</div>' +
-      '<div style="margin-top:6px"><b>场景：</b>' + esc(fateCurrentCard.scenario) + '</div>' +
-      '<div style="margin-top:6px"><b>开场白：</b>' + esc(fateCurrentCard.first_message) + '</div>';
+    let metaHtml = '';
+    if (fateCurrentCard.personality) metaHtml += '<div><b>性格：</b>' + esc(fateCurrentCard.personality) + '</div>';
+    if (fateCurrentCard.scenario) metaHtml += '<div style="margin-top:6px"><b>场景：</b>' + esc(fateCurrentCard.scenario) + '</div>';
+    if (fateCurrentCard.first_message) metaHtml += '<div style="margin-top:6px"><b>开场白：</b>' + esc(fateCurrentCard.first_message) + '</div>';
+    $('#fateCharMeta').innerHTML = metaHtml;
     $('#fateRoll').disabled = false;
     $('#fateAccept').disabled = false;
     $('#fateDiscard').disabled = false;
