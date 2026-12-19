@@ -54,6 +54,7 @@ function switchLang(v){
       <div class="panel-actions">
         <button class="btn btn-primary btn-sm" id="btnNewChar">＋ 新建角色</button>
         <button class="btn btn-sm" id="btnImport">📥 导入卡片</button>
+        <button class="btn btn-sm" id="btnFate" title="缘定三生·命定抽卡：随机抽一张牌，AI 展开成全新角色">🎴 缘定三生</button>
         <input type="file" id="importFile" accept=".json,.png" class="hidden">
       </div>
       <div id="charTopBar" style="margin-bottom:8px"></div>
@@ -153,6 +154,39 @@ function switchLang(v){
     <div class="modal-foot">
       <button class="btn" data-close>取消</button>
       <button class="btn btn-primary" id="ceSave">保存角色</button>
+    </div>
+  </div>
+</div>
+
+<!-- 缘定三生·命定抽卡 -->
+<div class="modal hidden" id="fateModal">
+  <div class="modal-box modal-md">
+    <div class="modal-head"><span>🎴 缘定三生</span><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="fate-stage" id="fateStage">
+        <div class="fate-card-back" id="fateCardBack">
+          <div class="fate-card-back-inner">
+            <div class="fate-suit-symbol" id="fateSuitSymbol">🎴</div>
+            <div class="fate-number" id="fateNumber">?</div>
+            <div class="fate-hint">抽一缘，定三生</div>
+          </div>
+        </div>
+        <div class="fate-card-front hidden" id="fateCardFront">
+          <div class="fate-suit-tag" id="fateSuitTag"></div>
+          <div class="fate-card-name" id="fateCharName"></div>
+          <div class="fate-card-desc" id="fateCharDesc"></div>
+          <div class="fate-card-meta" id="fateCharMeta"></div>
+        </div>
+        <div class="fate-loading hidden" id="fateLoading">
+          <div class="fate-spinner"></div>
+          <div>AI 正在展开你的命定角色…</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="fateDiscard" disabled>弃牌</button>
+      <button class="btn" id="fateRoll" disabled>🎴 抽一缘</button>
+      <button class="btn btn-primary" id="fateAccept" disabled>收下入卡库</button>
     </div>
   </div>
 </div>

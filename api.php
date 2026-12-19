@@ -163,6 +163,33 @@ case 'char_translate': {
     // no break
 }
 
+// ================= 缘定三生·命定抽卡 =================
+case 'fate_generate': {
+    // 随机抽种子（花色 + 数字），调 character_generate 展开成角色卡
+    $settings = settings_all($uid);
+    if ($settings['model'] === '') json_exit(['error' => '请先在设置中配置模型'], 400);
+    set_time_limit(0);
+    try {
+        $seed = ['suit' => (string)($_GET['suit'] ?? ''), 'number' => (int)($_GET['number'] ?? 0)];
+        if (!$seed['suit']) {
+            // 前端没传种子，后端随机抽
+            $suitsPath = __DIR__ . '/data/seed_packs/suits.json';
+            $suitsData = json_decode((string)file_get_contents($suitsPath), true);
+            $suits = $suitsData['suits'] ?? [];
+            if (!$suits) throw new RuntimeException('种子池为空', 500);
+            $seed['suit'] = $suits[array_rand($suits)]['id'];
+        }
+        if ($seed['number'] < 1) {
+            $seed['number'] = random_int(1, 99999);
+        }
+        $card = character_generate(db(), $uid, $seed, $settings);
+        json_exit(['card' => $card]);
+    } catch (RuntimeException $e) {
+        json_exit(['error' => $e->getMessage()], $e->getCode() >= 400 ? $e->getCode() : 500);
+    }
+    // no break
+}
+
 case 'char_fav': {
     $id = (int)($_GET['id'] ?? 0);
     db()->prepare('UPDATE characters SET favorite = 1 - favorite WHERE id = ? AND user_id = ?')->execute([$id, $uid]);

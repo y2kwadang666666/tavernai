@@ -1296,6 +1296,127 @@ $$('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden'); });
 });
 
+// ================= 缘定三生·命定抽卡 =================
+let fateCurrentCard = null;
+let fateRolling = false;
+
+function fateReset() {
+  fateCurrentCard = null;
+  $('#fateCardBack').classList.remove('hidden');
+  $('#fateCardFront').classList.add('hidden');
+  $('#fateLoading').classList.add('hidden');
+  $('#fateSuitSymbol').textContent = '🎴';
+  $('#fateNumber').textContent = '?';
+  $('#fateSuitTag').textContent = '';
+  $('#fateCharName').textContent = '';
+  $('#fateCharDesc').textContent = '';
+  $('#fateCharMeta').textContent = '';
+  $('#fateRoll').disabled = false;
+  $('#fateAccept').disabled = true;
+  $('#fateDiscard').disabled = true;
+  fateRolling = false;
+}
+
+async function fateRoll() {
+  if (fateRolling) return;
+  fateRolling = true;
+  fateCurrentCard = null;
+  $('#fateCardBack').classList.remove('hidden');
+  $('#fateCardFront').classList.add('hidden');
+  $('#fateLoading').classList.remove('hidden');
+  $('#fateRoll').disabled = true;
+  $('#fateAccept').disabled = true;
+  $('#fateDiscard').disabled = true;
+  $('#fateSuitSymbol').textContent = '🎴';
+  $('#fateNumber').textContent = '?';
+
+  // 牌背滚动动画（花色符号 + 数字快速变化）
+  const suits = [
+    { id: 'fantasy', symbol: '🜁', color: '#7B2FBE' },
+    { id: 'cyber', symbol: '⚙', color: '#0A84FF' },
+    { id: 'wuxia', symbol: '⚔', color: '#E53E3E' },
+    { id: 'urban', symbol: '🏙', color: '#718096' },
+    { id: 'cthulhu', symbol: '🐙', color: '#2D3748' },
+    { id: 'history', symbol: '📜', color: '#D69E2E' },
+    { id: 'apocalypse', symbol: '☢', color: '#B7791F' },
+    { id: 'xianxia', symbol: '☯', color: '#38A169' },
+  ];
+  let animId;
+  const animate = () => {
+    const s = suits[Math.floor(Math.random() * suits.length)];
+    const n = Math.floor(Math.random() * 99999) + 1;
+    $('#fateSuitSymbol').textContent = s.symbol;
+    $('#fateSuitSymbol').style.color = s.color;
+    $('#fateNumber').textContent = n;
+    animId = requestAnimationFrame(() => setTimeout(animate, 50 + Math.random() * 50));
+  };
+  animate();
+
+  // 调后端生成
+  try {
+    const j = await api('fate_generate');
+    cancelAnimationFrame(animId);
+    fateCurrentCard = j.card;
+    $('#fateLoading').classList.add('hidden');
+    $('#fateCardBack').classList.add('hidden');
+    $('#fateCardFront').classList.remove('hidden');
+    const seed = fateCurrentCard.seed;
+    $('#fateSuitTag').textContent = seed.symbol + ' ' + seed.name + ' · ' + seed.number;
+    $('#fateSuitTag').style.color = seed.color;
+    $('#fateCharName').textContent = fateCurrentCard.name;
+    $('#fateCharDesc').textContent = fateCurrentCard.description;
+    $('#fateCharMeta').innerHTML =
+      '<div><b>性格：</b>' + esc(fateCurrentCard.personality) + '</div>' +
+      '<div style="margin-top:4px"><b>场景：</b>' + esc(fateCurrentCard.scenario) + '</div>' +
+      '<div style="margin-top:4px"><b>开场白：</b>' + esc(fateCurrentCard.first_message) + '</div>';
+    $('#fateRoll').disabled = false;
+    $('#fateAccept').disabled = false;
+    $('#fateDiscard').disabled = false;
+    fateRolling = false;
+  } catch (e) {
+    cancelAnimationFrame(animId);
+    $('#fateLoading').classList.add('hidden');
+    $('#fateCardBack').classList.remove('hidden');
+    $('#fateRoll').disabled = false;
+    fateRolling = false;
+    toast(e.message, true);
+  }
+}
+
+async function fateAccept() {
+  if (!fateCurrentCard) return;
+  const c = fateCurrentCard;
+  const body = {
+    name: c.name,
+    description: c.description,
+    personality: c.personality,
+    scenario: c.scenario,
+    first_message: c.first_message,
+    example_dialogue: c.example_dialogue,
+    alt_greetings: JSON.stringify(c.alternate_greetings || []),
+    creator_notes: c.creator_notes + '\n[缘定三生] ' + c.seed.symbol + ' ' + c.seed.name + ' · ' + c.seed.number,
+    tags: JSON.stringify(['缘定三生', c.seed.name]),
+  };
+  try {
+    await api('char_save', body);
+    $('#fateModal').classList.add('hidden');
+    fateReset();
+    await loadChars(); renderCharList();
+    toast('已收下「' + c.name + '」入卡库');
+  } catch (e) { toast(e.message, true); }
+}
+
+$('#btnFate').onclick = () => {
+  $('#fateModal').classList.remove('hidden');
+  fateReset();
+};
+$('#fateRoll').onclick = () => fateRoll();
+$('#fateAccept').onclick = () => fateAccept();
+$('#fateDiscard').onclick = () => {
+  fateReset();
+  toast('已弃牌，可再抽一缘');
+};
+
 // ================= 启动 =================
 (async () => {
   try {

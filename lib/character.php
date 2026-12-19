@@ -463,6 +463,114 @@ function character_translate(PDO $db, int $uid, int $charId, array $settings): a
     return ['status' => 'ok', 'name' => $out['name'] ?? $c['name'], 'fields' => count($sets) - 1];
 }
 
+// ================= 缘定三生·命定抽卡生成器 =================
+/**
+ * 根据随机种子（花色×数字）调用本地 LLM 展开成完整角色卡。
+ *
+ * 用途：「缘定三生」抽卡功能的后端生成引擎。用户点「抽一缘」→ 前端随机抽一个
+ * 花色（8 选 1）+ 数字（1~99999）→ 调本函数 → 本地 LLM 按种子展开成一张
+ * 全新原创角色卡（name/description/personality/scenario/first_message/
+ * example_dialogue/creator_notes/alternate_greetings）→ 返回卡对象（先不写库，
+ * 等用户点「收下」才调 character_save 落库）。
+ *
+ * 实现原理（照 character_translate:395 范式）：
+ * 1. 读 settings_all($uid) 拿 LLM 配置（api_base/model/backend，用户日常聊天/翻译用同一个）
+ * 2. 组 prompt：system 强制「只输出 ST V2 JSON」+ user 给种子（花色名/符号/数字/剧情提示）
+ * 3. llm_stream 非流式调本地模型（llama.cpp/Ollama/vLLM 全支持）
+ * 4. 容错解析 JSON（容忍 ```json 围栏 + 首尾大括号提取）
+ * 5. 校验字段（name/description 必填，其余可选）
+ * 6. 返回卡对象（含 seed 元数据：suit/symbol/number，供牌面渲染 + 落库时存 extra）
+ *
+ * 关联模块：
+ * - 种子池：data/seed_packs/suits.json（8 花色 + 数字范围 + 剧情提示）
+ * - LLM 调用：lib/llm.php:211 llm_stream()
+ * - 落库：lib/character.php:315 character_save()（用户点「收下」才调）
+ * - 导出：lib/character.php:291 character_to_card()（导出 ST V2 JSON）
+ * - 牌面渲染：assets/app.js「缘定三生」组件（花色符号 + 数字 + 角色信息）
+ *
+ * 不碰：世界书链路（prompt.php:14/99）、3896 现有角色库、现有 prompt 组装
+ * 铁律：生成走真实本地模型（非 mock），小模型 Q4 友好（非流式 + 强制 JSON）
+ */
+function character_generate(PDO $db, int $uid, array $seed, array $settings): array {
+    $suit = $seed['suit'] ?? null;
+    $number = (int)($seed['number'] ?? 0);
+    if (!$suit || $number < 1) throw new RuntimeException('种子参数无效', 400);
+
+    // 从种子池读花色详情
+    $suitsPath = dirname(__DIR__) . '/data/seed_packs/suits.json';
+    if (!is_file($suitsPath)) throw new RuntimeException('种子池不存在', 500);
+    $suitsData = json_decode((string)file_get_contents($suitsPath), true);
+    if (!is_array($suitsData) || empty($suitsData['suits'])) throw new RuntimeException('种子池格式错误', 500);
+    $suitObj = null;
+    foreach ($suitsData['suits'] as $s) {
+        if ($s['id'] === $suit) { $suitObj = $s; break; }
+    }
+    if (!$suitObj) throw new RuntimeException('花色不存在', 400);
+
+    // 组 prompt（强制只输出 ST V2 JSON）
+    $seedHint = $suitObj['hint'] ?? '';
+    $messages = [
+        ['role' => 'system', 'content' =>
+            "You are a creative roleplay character card generator.\n"
+            . "Given a seed (suit + number), generate a COMPLETE original character card as a JSON object.\n"
+            . "Rules:\n"
+            . "- Output ONLY the JSON object, no markdown, no comments, no extra text.\n"
+            . "- Fields: name (string, 2~12 chars), description (string, 100~300 chars, 背景/外观/身份), "
+            . "personality (string, 50~200 chars, 性格/说话风格), scenario (string, 50~150 chars, 故事背景/世界观), "
+            . "first_message (string, 50~300 chars, 开场白，含动作描写 *...* 和对话), "
+            . "example_dialogue (string, 100~400 chars, 示例对话，含 {{user}}/{{char}} 占位符), "
+            . "creator_notes (string, 30~100 chars, 作者备注), "
+            . "alternate_greetings (array of 2~3 strings, 备选开场白).\n"
+            . "- Character must be ORIGINAL, not copying any existing IP.\n"
+            . "- Tone: immersive, detailed, roleplay-ready.\n"
+            . "- Language: Chinese (简体中文).\n"
+            . "- Suit theme: " . $suitObj['name'] . " (hint: " . $seedHint . ").\n"
+            . "- Number: " . $number . " (use this to vary the character's role/status).\n"
+            . "- Vary the character each time: different name, different background, different personality.\n"
+            . "JSON keys (exact): \"name\", \"description\", \"personality\", \"scenario\", \"first_message\", "
+            . "\"example_dialogue\", \"creator_notes\", \"alternate_greetings\"."],
+        ['role' => 'user', 'content' =>
+            "Seed: suit=" . $suitObj['name'] . " (" . $suitObj['symbol'] . "), number=" . $number . "\n"
+            . "Generate a complete original character card now. Output ONLY the JSON object."],
+    ];
+
+    $cfg = $settings;
+    $cfg['temperature'] = '0.9'; // 高随机性，每次展开不同
+    $cfg['max_tokens']  = '4096';
+    $raw = llm_stream($messages, $cfg);
+
+    // 提取 JSON（容忍 ```json 围栏 + 首尾大括号）
+    $raw = trim($raw);
+    if (preg_match('/```(?:json)?\s*(.+?)\s*```/s', $raw, $mm)) $raw = $mm[1];
+    $s = strpos($raw, '{'); $e = strrpos($raw, '}');
+    if ($s === false || $e === false || $e <= $s) throw new RuntimeException('AI 未返回有效 JSON');
+    $out = json_decode(substr($raw, $s, $e - $s + 1), true);
+    if (!is_array($out)) throw new RuntimeException('AI 返回的 JSON 解析失败');
+
+    // 校验必填字段
+    if (empty($out['name']) || empty($out['description'])) throw new RuntimeException('AI 返回缺少 name 或 description');
+
+    // 返回卡对象（先不写库，等用户点「收下」才 character_save）
+    $card = [
+        'name'            => (string)$out['name'],
+        'description'     => (string)($out['description'] ?? ''),
+        'personality'     => (string)($out['personality'] ?? ''),
+        'scenario'        => (string)($out['scenario'] ?? ''),
+        'first_message'   => (string)($out['first_message'] ?? ''),
+        'example_dialogue'=> (string)($out['example_dialogue'] ?? ''),
+        'creator_notes'   => (string)($out['creator_notes'] ?? ''),
+        'alternate_greetings' => array_values(array_filter(array_map('strval', $out['alternate_greetings'] ?? []), fn($s) => trim($s) !== '')),
+        'seed'            => [
+            'suit'   => $suitObj['id'],
+            'symbol' => $suitObj['symbol'],
+            'name'   => $suitObj['name'],
+            'color'  => $suitObj['color'],
+            'number' => $number,
+        ],
+    ];
+    return $card;
+}
+
 // ================= 世界书（魔法书）导入 =================
 /**
  * 解析世界书文件 → 归一化 entries 数组。
