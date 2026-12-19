@@ -285,10 +285,11 @@ function renderCharList() {
   box.innerHTML = state.chars.map(c => `
   <div class="char-item" data-id="${c.id}">
     <input type="checkbox" class="char-select ${state.selectedCharIds.includes(c.id) ? 'checked' : ''}" value="${c.id}">
-    <img src="${c.avatar ? esc(mediaSrc(c.avatar)) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><rect width="42" height="42" fill="%232b211a"/><text x="21" y="28" text-anchor="middle" font-size="18" fill="%23d4a24e">' + esc(c.name[0] || '?') + '</text></svg>')}">
+    <img src="${c.avatar ? esc(mediaSrc(c.avatar)) : 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42"><rect width="42" height="42" fill="#2b211a"/><text x="21" y="28" text-anchor="middle" font-size="18" fill="#d4a24e">' + esc(c.name[0] || '?') + '</text></svg>')}">
     <div class="ci-body"><div class="ci-name">${esc(c.name)}</div>
     <div class="ci-meta">${esc((JSON.parse(c.tags || '[]') || []).join(', ')) || esc(c.creator_notes || '')}</div></div>
     <div class="ci-acts">
+      <button class="act-edit" title="编辑角色（含头像）">✏️</button>
       <button class="act-fav ${c.favorite == 1 ? 'fav-on' : ''}" title="收藏">★</button>
       <button class="act-export" title="导出 ST 卡片">⬇</button>
       <button class="act-del" title="删除">🗑</button>
@@ -304,6 +305,7 @@ function renderCharList() {
       if (cb) return; // 点击复选框时只切换选中状态
       if (e.target.closest('.ci-acts')) {
         const btn = e.target.closest('button');
+        if (btn.classList.contains('act-edit')) { openCharEditor(id); return; }
         if (btn.classList.contains('act-fav')) api('char_fav&id=' + id).then(loadChars).then(renderCharList);
         if (btn.classList.contains('act-export')) location.href = 'api.php?action=char_export&id=' + id;
         if (btn.classList.contains('act-del') && confirm('确定删除该角色？（聊天记录保留）'))
