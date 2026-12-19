@@ -174,6 +174,7 @@ function switchLang(v){
         <div class="fate-card-front hidden" id="fateCardFront">
           <div class="fate-suit-tag" id="fateSuitTag"></div>
           <div class="fate-card-name" id="fateCharName"></div>
+          <div class="fate-card-gender" id="fateCharGender"></div>
           <div class="fate-card-desc" id="fateCharDesc"></div>
           <div class="fate-card-meta" id="fateCharMeta"></div>
         </div>

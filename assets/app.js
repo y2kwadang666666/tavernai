@@ -1364,11 +1364,15 @@ async function fateRoll() {
     $('#fateSuitTag').textContent = seed.symbol + ' ' + seed.name + ' · ' + seed.number;
     $('#fateSuitTag').style.color = seed.color;
     $('#fateCharName').textContent = fateCurrentCard.name;
-    $('#fateCharDesc').textContent = fateCurrentCard.description;
+    // 从描述中提取性别（男/女/他/她/它），没有则显示「未知」
+    const desc = fateCurrentCard.description || '';
+    const gender = /女|她|female/i.test(desc) ? '♀ 女' : /男|他|male/i.test(desc) ? '♂ 男' : '？ 未知';
+    $('#fateCharGender').textContent = gender;
+    $('#fateCharDesc').textContent = desc;
     $('#fateCharMeta').innerHTML =
       '<div><b>性格：</b>' + esc(fateCurrentCard.personality) + '</div>' +
-      '<div style="margin-top:4px"><b>场景：</b>' + esc(fateCurrentCard.scenario) + '</div>' +
-      '<div style="margin-top:4px"><b>开场白：</b>' + esc(fateCurrentCard.first_message) + '</div>';
+      '<div style="margin-top:6px"><b>场景：</b>' + esc(fateCurrentCard.scenario) + '</div>' +
+      '<div style="margin-top:6px"><b>开场白：</b>' + esc(fateCurrentCard.first_message) + '</div>';
     $('#fateRoll').disabled = false;
     $('#fateAccept').disabled = false;
     $('#fateDiscard').disabled = false;

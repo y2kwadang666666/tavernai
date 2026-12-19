@@ -248,9 +248,10 @@ body[data-theme="city"]{ --bg:#080b16; --panel:#101527; --panel2:#1a2140; --bord
 /* ---------- 缘定三生·命定抽卡 ---------- */
 .fate-stage{display:flex;align-items:center;justify-content:center;min-height:280px;position:relative}
 .fate-card-back{
-  width:180px;height:260px;border-radius:12px;background:linear-gradient(135deg,#2b211a 0%,#171310 100%);
+  width:280px;height:360px;border-radius:12px;background:linear-gradient(135deg,#2b211a 0%,#171310 100%);
   border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
   animation:fatePulse 1.2s ease-in-out infinite alternate;
+  position:relative;
 }
 @keyframes fatePulse{
   0%{transform:scale(1);box-shadow:0 0 0 rgba(212,162,78,0)}
@@ -261,13 +262,14 @@ body[data-theme="city"]{ --bg:#080b16; --panel:#101527; --panel2:#1a2140; --bord
 .fate-number{font-size:32px;font-weight:bold;font-family:monospace;color:var(--accent);margin-bottom:8px}
 .fate-hint{font-size:12px;color:var(--text-dim)}
 .fate-card-front{
-  width:180px;height:260px;border-radius:12px;background:var(--panel);border:2px solid var(--accent2);
+  width:280px;height:360px;border-radius:12px;background:var(--panel);border:2px solid var(--accent2);
   padding:14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;
 }
 .fate-suit-tag{font-size:13px;font-weight:bold;margin-bottom:4px}
-.fate-card-name{font-size:18px;font-weight:bold;color:var(--accent)}
-.fate-card-desc{font-size:12px;color:var(--text);line-height:1.5;overflow-y:auto;flex:1}
-.fate-card-meta{font-size:11px;color:var(--text-dim);line-height:1.5}
+.fate-card-name{font-size:20px;font-weight:bold;color:var(--accent)}
+.fate-card-gender{font-size:12px;color:var(--text-dim);margin-bottom:4px}
+.fate-card-desc{font-size:13px;color:var(--text);line-height:1.5;overflow-y:auto;flex:1}
+.fate-card-meta{font-size:12px;color:var(--text-dim);line-height:1.5}
 .fate-loading{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--text-dim);font-size:13px}
 .fate-spinner{
   width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);
