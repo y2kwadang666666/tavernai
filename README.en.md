@@ -1,6 +1,6 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-**Version 1.5.0** · Pure PHP + MySQL · Zero Composer dependencies
+**Version 1.5.1** · Pure PHP + MySQL · Zero Composer dependencies
 
 > [中文](README.md) · English
 
@@ -8,6 +8,10 @@ A self-hosted, tavern-style AI roleplay chat site, compatible with the Character
 **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
 
 ---
+
+## 🔧 v1.5.1 — hotfix
+
+**Character card import fix.** Importing (or saving / editing) a character card on a database created by `install.php` failed with `SQLSTATE[42S22] — unknown column 'source_card'`, because the install migration added `cover` / `intro` / `native_lang` but not `source_card`, which the app reads and writes on every save. v1.5.1 adds `source_card` to the incremental column migration, so fresh installs and upgraded databases both work. If you are already on a v1.5.0 database, just re-open `install.php` once — the column is added automatically and your existing data is untouched.
 
 ## 🎴 What's new in v1.5.0
 

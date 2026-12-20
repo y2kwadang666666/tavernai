@@ -1,6 +1,6 @@
 # 🍺 TavernAI — Self-Hosted Roleplay Tavern (PHP + MySQL)
 
-**Version 1.5.0** · Pure PHP + MySQL · Zero Composer dependencies
+**Version 1.5.1** · Pure PHP + MySQL · Zero Composer dependencies
 
 > A self-hosted, tavern-style AI roleplay chat site — character cards, group chat, world book, long-term memory, local-model backends, AI card generation.
 > **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
@@ -18,6 +18,10 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)]()
 
 A self-hosted, tavern-style AI roleplay chat site, compatible with the Character Tavern / SillyTavern character card format and tavern-style workflow. **Pure PHP + MySQL, zero Composer dependencies** — clone it, point at a database, and it runs. Bilingual UI (English / 中文).
+
+### 🔧 v1.5.1 — hotfix
+
+**Character card import fix.** Importing a character card (or saving/editing one) on a database created by `install.php` failed with `SQLSTATE[42S22] — unknown column 'source_card'`, because the install migration added `cover` / `intro` / `native_lang` but not `source_card` (the column the app reads and writes on every save). v1.5.1 adds `source_card` to the incremental column migration, so both fresh installs and upgraded databases work. If you are already on a v1.5.0 database, simply re-open `install.php` once — the new column is added automatically and your existing data is untouched.
 
 ### 🎴 What's new in v1.5.0
 
@@ -278,6 +282,10 @@ tavern/
 
 一套自托管的「酒馆类」AI 角色扮演聊天站，兼容 Character Tavern / SillyTavern 的角色卡格式与酒馆式交互习惯。
 **纯 PHP + MySQL，零 Composer 依赖**，clone 下来填个数据库配置就能跑，中英双语界面。
+
+### 🔧 v1.5.1 — 修复版
+
+**角色卡导入修复。** 通过 `install.php` 建的库，在导入（或保存 / 编辑）角色卡时会报 `SQLSTATE[42S22] — unknown column 'source_card'`：安装迁移补了 `cover` / `intro` / `native_lang` 三列，却漏了 `source_card`（程序每次存卡都要读写这一列）。v1.5.1 把 `source_card` 加进增量列迁移，全新安装与升级库都能正常工作。**已在 v1.5.0 库上的用户**：重新打开一次 `install.php` 即可，新列会自动补上，原有数据不受任何影响。
 
 ### 🎴 v1.5.0 更新了什么
 
