@@ -125,10 +125,11 @@ try {
         "ALTER TABLE characters ADD COLUMN cover VARCHAR(255) NOT NULL DEFAULT '' AFTER avatar",
         "ALTER TABLE characters ADD COLUMN intro TEXT AFTER tags",
         "ALTER TABLE characters ADD COLUMN native_lang VARCHAR(16) NOT NULL DEFAULT '' AFTER tags",
+        "ALTER TABLE characters ADD COLUMN source_card MEDIUMTEXT AFTER native_lang",
     ] as $up) {
         try { $pdo->exec($up); } catch (Throwable $e) { /* 列已存在 */ }
     }
-    $log[] = '✅ 增量列检查完成（characters.cover / characters.intro）';
+    $log[] = '✅ 增量列检查完成（characters.cover / intro / native_lang / source_card）';
 
     // 默认账号
     $n = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
