@@ -466,21 +466,18 @@ function character_translate(PDO $db, int $uid, int $charId, array $settings): a
 // ================= 缘定三生·命定抽卡生成器 =================
 
 /**
- * 从 LLM 原始输出中提取并解析 JSON 对象（容忍 ```json 围栏 + 首尾大括号 + 尾逗号）。
- * 用途：character_generate 分 2 次调 LLM，每次返回的原始文本都用本函数提取 JSON。
+ * Extract and parse a JSON object from a raw LLM response
+ * (tolerates ```json fences + leading/trailing braces + trailing commas).
  */
 function extractJson(string $raw): array {
     $raw = trim($raw);
-    // 1. 去掉 markdown 围栏
     if (preg_match('/```(?:json)?\s*(.+?)\s*```/s', $raw, $mm)) $raw = $mm[1];
-    // 2. 找第一个 { 和最后一个 }
     $s = strpos($raw, '{'); $e = strrpos($raw, '}');
     if ($s === false || $e === false || $e <= $s) throw new RuntimeException('AI 未返回有效 JSON（找不到大括号）');
     $jsonStr = substr($raw, $s, $e - $s + 1);
-    // 3. 尝试解析
     $out = json_decode($jsonStr, true);
     if (!is_array($out)) {
-        // 4. 容错：去尾逗号
+        // fallback: strip trailing commas and retry
         $fixed = preg_replace('/,\s*([}\]])/', '$1', $jsonStr);
         $out = json_decode($fixed, true);
         if (!is_array($out)) throw new RuntimeException('AI 返回的 JSON 解析失败（容错后仍失败）');
@@ -488,38 +485,16 @@ function extractJson(string $raw): array {
     return $out;
 }
 /**
- * 根据随机种子（花色×数字）调用本地 LLM 展开成完整角色卡。
- *
- * 用途：「缘定三生」抽卡功能的后端生成引擎。用户点「抽一缘」→ 前端随机抽一个
- * 花色（8 选 1）+ 数字（1~99999）→ 调本函数 → 本地 LLM 按种子展开成一张
- * 全新原创角色卡（name/description/personality/scenario/first_message/
- * example_dialogue/creator_notes/alternate_greetings）→ 返回卡对象（先不写库，
- * 等用户点「收下」才调 character_save 落库）。
- *
- * 实现原理（照 character_translate:395 范式）：
- * 1. 读 settings_all($uid) 拿 LLM 配置（api_base/model/backend，用户日常聊天/翻译用同一个）
- * 2. 组 prompt：system 强制「只输出 ST V2 JSON」+ user 给种子（花色名/符号/数字/剧情提示）
- * 3. llm_stream 非流式调本地模型（llama.cpp/Ollama/vLLM 全支持）
- * 4. 容错解析 JSON（容忍 ```json 围栏 + 首尾大括号提取）
- * 5. 校验字段（name/description 必填，其余可选）
- * 6. 返回卡对象（含 seed 元数据：suit/symbol/number，供牌面渲染 + 落库时存 extra）
- *
- * 关联模块：
- * - 种子池：data/seed_packs/suits.json（8 花色 + 数字范围 + 剧情提示）
- * - LLM 调用：lib/llm.php:211 llm_stream()
- * - 落库：lib/character.php:315 character_save()（用户点「收下」才调）
- * - 导出：lib/character.php:291 character_to_card()（导出 ST V2 JSON）
- * - 牌面渲染：assets/app.js「缘定三生」组件（花色符号 + 数字 + 角色信息）
- *
- * 不碰：世界书链路（prompt.php:14/99）、3896 现有角色库、现有 prompt 组装
- * 铁律：生成走真实本地模型（非 mock），小模型 Q4 友好（非流式 + 强制 JSON）
+ * Generate a full character card from a random seed (suit + number) via the local LLM.
+ * Returns the card object without writing to the DB — the caller decides
+ * whether to persist (fateAccept) or discard.
  */
 function character_generate(PDO $db, int $uid, array $seed, array $settings): array {
     $suit = $seed['suit'] ?? null;
     $number = (int)($seed['number'] ?? 0);
     if (!$suit || $number < 1) throw new RuntimeException('种子参数无效', 400);
 
-    // 从种子池读花色详情
+    // Load suit details from the seed pool
     $suitsPath = dirname(__DIR__) . '/data/seed_packs/suits.json';
     if (!is_file($suitsPath)) throw new RuntimeException('种子池不存在', 500);
     $suitsData = json_decode((string)file_get_contents($suitsPath), true);
@@ -530,15 +505,14 @@ function character_generate(PDO $db, int $uid, array $seed, array $settings): ar
     }
     if (!$suitObj) throw new RuntimeException('花色不存在', 400);
 
-    // 分 2 次调 LLM（适配 4B 小模型：每次只生成 3 字段，降低输出复杂度）
-    // 第 1 次：核心 3 字段（name/description/personality）
-    // 第 2 次：扩展 3 字段（scenario/first_message/example_dialogue），带第 1 次上下文
+    // Two non-streaming LLM calls (suits small 4B models: 3 fields per call)
+    // Call 1: core fields (name/description/personality)
+    // Call 2: extended fields (scenario/first_message/example_dialogue) with call-1 context
     $seedHint = $suitObj['hint'] ?? '';
     $cfg = $settings;
-    $cfg['temperature'] = '0.9'; // 高随机性，每次展开不同
+    $cfg['temperature'] = '0.9';
     $cfg['max_tokens']  = '4096';
 
-    // ===== 第 1 次调用：核心字段 =====
     $messages1 = [
         ['role' => 'system', 'content' =>
             "你是角色扮演角色卡生成器。根据种子生成一个原创角色，只输出 JSON。\n"
@@ -557,7 +531,7 @@ function character_generate(PDO $db, int $uid, array $seed, array $settings): ar
     $out1 = extractJson($raw1);
     if (empty($out1['name']) || empty($out1['description'])) throw new RuntimeException('AI 第 1 次调用返回缺少 name 或 description');
 
-    // ===== 第 2 次调用：扩展字段（带第 1 次上下文）=====
+    // Call 2: extended fields, seeded with call-1 context
     $ctx = "角色名: " . $out1['name'] . "\n描述: " . $out1['description'] . "\n性格: " . $out1['personality'];
     $messages2 = [
         ['role' => 'system', 'content' =>
@@ -577,13 +551,11 @@ function character_generate(PDO $db, int $uid, array $seed, array $settings): ar
     $raw2 = llm_chat_nonstream($messages2, $cfg);
     $out2 = extractJson($raw2);
 
-    // 合并两次结果
     $out = array_merge($out1, $out2);
 
-    // 校验必填字段
     if (empty($out['name']) || empty($out['description'])) throw new RuntimeException('AI 返回缺少 name 或 description');
 
-    // 返回卡对象（先不写库，等用户点「收下」才 character_save）
+    // Card object returned without DB write (caller persists on keep)
     $card = [
         'name'            => (string)$out['name'],
         'description'     => (string)($out['description'] ?? ''),

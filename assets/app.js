@@ -1298,7 +1298,7 @@ $$('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden'); });
 });
 
-// ================= 缘定三生·命定抽卡 =================
+// ================= Fate Three-Lives (card draw) =================
 let fateCurrentCard = null;
 let fateRolling = false;
 

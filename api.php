@@ -163,16 +163,16 @@ case 'char_translate': {
     // no break
 }
 
-// ================= 缘定三生·命定抽卡 =================
+// ================= Fate Three-Lives (card draw) =================
 case 'fate_generate': {
-    // 随机抽种子（花色 + 数字），调 character_generate 展开成角色卡
+    // Roll a random seed (suit + number), then expand it into a character card
     $settings = settings_all($uid);
     if ($settings['model'] === '') json_exit(['error' => '请先在设置中配置模型'], 400);
     set_time_limit(0);
     try {
         $seed = ['suit' => (string)($_GET['suit'] ?? ''), 'number' => (int)($_GET['number'] ?? 0)];
         if (!$seed['suit']) {
-            // 前端没传种子，后端随机抽
+            // Client did not pass a seed: roll one server-side
             $suitsPath = __DIR__ . '/data/seed_packs/suits.json';
             $suitsData = json_decode((string)file_get_contents($suitsPath), true);
             $suits = $suitsData['suits'] ?? [];

@@ -318,9 +318,9 @@ function llm_stream(array $messages, array $cfg, ?callable $onDelta = null): str
 }
 
 /**
- * 非流式对话（stream: false，直接拿完整 JSON 响应）。
- * 用途：角色卡生成器（character_generate）等需要完整 JSON 输出的场景。
- * 与 llm_stream 的区别：不走 NDJSON/SSE 流，直接解析 JSON 响应体。
+ * Non-streaming chat (stream: false) — returns the complete JSON response.
+ * For scenarios that need a full JSON body (e.g. character_generate).
+ * Unlike llm_stream, does not walk NDJSON/SSE frames.
  */
 function llm_chat_nonstream(array $messages, array $cfg): string {
     $isOllama = ($cfg['backend'] === 'ollama');
