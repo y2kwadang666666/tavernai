@@ -59,7 +59,7 @@ TavernAI solves this with **built-in, whole-card translation** — it's a first-
 
 No Node ecosystem, no build step, no `npm install`, no Docker. TavernAI is **pure PHP + MySQL with zero Composer dependencies**:
 
-- **One-click portable package.** Download the **v1.5.0 portable release** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) — it bundles the PHP 8.3 runtime, MySQL 5.7 runtime, the app code, an **empty character library** (your cards only — nothing pre-baked), and a one-click `启动酒馆.bat` (Windows). Extract, double-click, done. No PHP, no MySQL, no Composer to install.
+- **One-click portable package.** Download the **v1.5.0 portable release** from [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) — it bundles the PHP 8.3 runtime, MySQL 5.7 runtime, the app code, and a one-click `启动酒馆.bat` (Windows). Extract, double-click, done. No PHP, no MySQL, no Composer to install.
 - **Source-only path.** Prefer to bring your own PHP/MySQL? Clone this repo, drop into your web root (or run `php -S 0.0.0.0:8989 -t .`), open `install.php` — the database, tables and a default account are created in one click.
 - **Nothing to configure by default.** Sensible defaults out of the box; you only touch `.env` if your MySQL isn't on `127.0.0.1:3306`.
 - **No build chain, no lockfiles, no node_modules.** The backend is plain PHP + a few lines of cURL — edit a file and it takes effect immediately. No bundler, no cache to bust, no "why did my change not apply".
@@ -74,14 +74,17 @@ This isn't a read-only demo or a work in progress — it's a **feature-complete,
 - **Character cards**: SillyTavern V2/V3 import/export (JSON + embedded PNG), bulk import, favorites, multi-image
 - **🎴 Fate Three-Lives (v1.5.0)**: one-click AI card generation — random 8-direction seed + number, local model writes the full card, "Keep in Library" to import
 - **✏️ New character / edit (v1.5.0)**: dedicated "New Character" button for blank cards + in-app ✏️ edit on every card
-- **Chat**: SSE token streaming, edit / delete messages, Swipe re-roll (multi-version switch)
+- **🖼️ Character gallery**: per-character image set (avatar / hall cover) with directory bulk-import, **AI image captions** (local model), ⭐ set-as-cover, delete
+- **🎯 Avatar auto-match**: point a local image directory in Settings, then let the app **auto-match avatars by character name** (single or batch) — no manual image hunting
+- **🗑️ Bulk delete**: multi-select cards in the list and delete them in one action
+- **Chat**: SSE token streaming, edit / delete messages, Swipe re-roll (multi-version switch), **rewrite the current message**, **one-click manual summary** of the whole conversation
 - **Group chat**: multiple characters on stage, turn-based or random speaker
 - **World book**: keyword-triggered + always-on injection, bound to a character or global
-- **Memory**: Persona injection + auto conversation summarization (long-term memory) + key memories (manual / AI-extracted)
+- **Memory**: Persona injection + auto conversation summarization (long-term memory, every-N configurable) + key memories (manual / AI-extracted)
 - **Local models**: OpenAI-compatible (llama.cpp / vLLM / OpenRouter / OpenAI) + native Ollama, with backend auto-detection
-- **Card translation**: whole-card one-click translation into any language (local model, formatting preserved)
-- **UI**: 6 scene themes, custom background, resizable modals, **bilingual EN / 中文** one-tap switch
-- **Multi-user**: register / login / change password
+- **Card translation**: whole-card one-click translation into any language (local model, formatting preserved) + **pre-translation report** (pending / already-target / native-skipped / empty)
+- **UI**: 6 scene themes, **custom background upload**, resizable modals, **bilingual EN / 中文** one-tap switch
+- **Multi-user**: register / login / change password; **user Persona** (name + description)
 
 > The feature set is complete out of the box — this is the real thing.
 
@@ -316,7 +319,7 @@ TavernAI 用**自带的整卡翻译**解决这个问题，它是一个一等公�
 
 没有 Node 生态、没有构建步骤、没有 `npm install`、没有 Docker。TavernAI 就是**纯 PHP + MySQL，零 Composer 依赖**：
 
-- **一键便携包。** 从 [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) 下载 **v1.5.0 便携包** —— 内含 PHP 8.3 运行时、MySQL 5.7 运行时、应用代码、**空卡库**（角色卡只属于你，不预装任何东西）、一键 `启动酒馆.bat`（Windows）。解压、双击、完事。不用装 PHP、不用装 MySQL、不用装 Composer。
+- **一键便携包。** 从 [GitHub Releases](https://github.com/y2kwadang666666/tavernai/releases/tag/v1.5.0) 下载 **v1.5.0 便携包** —— 内含 PHP 8.3 运行时、MySQL 5.7 运行时、应用代码、一键 `启动酒馆.bat`（Windows）。解压、双击、完事。不用装 PHP、不用装 MySQL、不用装 Composer。
 - **纯源码路径。** 想自带 PHP/MySQL？clone 本仓库，丢进 Web 根目录（或直接 `php -S 0.0.0.0:8989 -t .`），打开 `install.php` —— 数据库、表、默认账号**一键全自动建好**，不用手动建库建表。
 - **默认零配置。** 开箱就有合理默认值，只有当你的 MySQL 不在 `127.0.0.1:3306` 时才需要碰一下 `.env`。
 - **没有构建链、没有锁文件、没有 node_modules。** 后端就是纯 PHP + 几行 cURL —— 改一个文件立刻生效，不用打包、不用清缓存、不用纠结"为什么改动没生效"。
@@ -438,15 +441,18 @@ TavernAI 完全跑在**本地模型**上——llama.cpp、vLLM 或 Ollama 都在
 | **🎴 缘定三生抽卡**（v1.5.0） | **一键 AI 生成角色卡**：随机抽 8 方向（奇幻 / 科幻赛博 / 武侠 / 现代都市 / 克苏鲁恐怖 / 历史架空 / 末世废土 / 仙侠修真）+ 1~5 位随机数字，本地模型两阶段写完整卡，「收下入库」导入。**不经过云端 API** |
 | **＋ 新建角色**（v1.5.0） | 独立按钮打开空白卡表单——姓名 / 描述 / 性格 / 场景 / 开场白 / 头像，不经过导入、不经过抽卡 |
 | 批量导入 | 命令行一键导入整个目录：`php import_cards.php "path/to/cards" <user_id>`（自动去重） |
-| 聊天 | **SSE 流式逐字输出**、消息编辑 / 删除、**重 roll（Swipe 多版本切换 ◀▶）** |
+| 🖼️ 角色图库 | 每个角色可挂多张图（头像 / 大厅封面），支持**批量导入目录**、**AI 生成图片说明**（本地模型）、⭐ 设为封面、删除 |
+| 🎯 头像自动匹配 | 在设置里配置一个本地图片目录后，一键让程序**按角色名自动匹配头像**（单个或批量），免去手动挑图 |
+| 🗑️ 批量删除 | 角色列表勾选多张卡后**批量删除**，不必一张张删 |
+| 聊天 | **SSE 流式逐字输出**、消息编辑 / 删除、**重 roll（Swipe 多版本切换 ◀▶）**、**改写当前消息**、**手动一键总结**整段对话 |
 | AI 后端 | 多后端随时切换：**OpenAI 兼容**（llama.cpp / vLLM / OpenRouter / OpenAI…）、**Ollama 原生**，自动探测后端类型，一键拉取模型列表 |
 | 群聊 | 多角色同场，轮流 / 随机发言，各角色按自己的卡片扮演 |
 | 世界书 | 关键词触发 + 常驻注入，支持绑定单角色或全局 |
-| 记忆 | 用户 Persona 注入 + **对话自动摘要（长期记忆）** + 📌 关键记忆（手动 / AI 提取），最新对话始终优先 |
-| 卡片翻译 | 角色卡**整卡一键翻译**成目标语言（默认 ZH-CN，填语言名 / 代码页即可），保留占位符与格式，走本地模型 |
-| UI | 类酒馆深色主题 + **6 种手绘场景主题** + 自定义背景图，弹窗可拖拽调大小，响应式布局 |
+| 记忆 | 用户 Persona 注入 + **对话自动摘要（长期记忆，可配每 N 条）** + 📌 关键记忆（手动 / AI 提取），最新对话始终优先 |
+| 卡片翻译 | 角色卡**整卡一键翻译**成目标语言（默认 ZH-CN，填语言名 / 代码页即可），保留占位符与格式，走本地模型；**翻译前一键统计**哪些卡待翻 / 已是目标语言 / 母语卡跳过 / 空内容 |
+| UI | 类酒馆深色主题 + **6 种手绘场景主题** + **自定义背景图上传**，弹窗可拖拽调大小，响应式布局 |
 | 界面语言 | **中英双语**，右上角全局一键切换（cookie 持久化） |
-| 账号 | 注册 / 登录，设置页可修改密码 |
+| 账号 | 注册 / 登录，设置页可修改密码；**用户人设（Persona）**自定义 |
 
 ### 安装
 

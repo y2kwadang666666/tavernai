@@ -53,15 +53,18 @@ In one line: **TavernAI turns "the tavern" into a lightweight, transparent, self
 | **Fate Three-Lives 缘定三生** (v1.5.0) | **One-click AI card generation**: rolls a random 8-direction seed (Fantasy / Sci-Fi / Wuxia / Modern / Cthulhu Horror / Historical / Post-Apocalyptic / Xianxia) + 1–5 digit number, asks the **local model** to write the full card in two stages, then "Keep in Library" imports it. No cloud API. |
 | **New character 新建角色** (v1.5.0) | A dedicated button opens a blank card form — name / description / personality / scenario / first message / portrait — without going through import or Fate. |
 | Bulk import | One-line CLI import of a whole directory: `php import_cards.php "path/to/cards" <user_id>` (auto-dedup) |
-| Chat | **SSE token-by-token streaming**, edit / delete messages, **re-roll (Swipe version switch ◀▶)** |
+| **🖼️ Character gallery** | Per-character image set (avatar / hall cover): directory bulk-import, **AI image captions** (local model), ⭐ set-as-cover, delete |
+| **🎯 Avatar auto-match** | Point a local image directory in Settings, then let the app **auto-match avatars by character name** (single or batch) — no manual image hunting |
+| **🗑️ Bulk delete** | Multi-select cards in the list and delete them in one action |
+| Chat | **SSE token-by-token streaming**, edit / delete messages, **re-roll (Swipe version switch ◀▶)**, **rewrite the current message**, **one-click manual summary** of the whole conversation |
 | AI backends | Switch anytime: **OpenAI-compatible** (llama.cpp server / vLLM / OpenRouter / OpenAI…), **native Ollama**; auto-detect backend type, one-click fetch model list |
 | Group chat | Multiple characters on stage, turn-based or random speaker, each staying in its own card |
 | World book | Keyword-triggered + always-on injection, bind to a single character or global |
-| Memory | User Persona injection + **auto conversation summarization (long-term memory)** + 📌 key memories (manual / AI-extracted); recent dialogue always takes priority, never hijacks the story |
-| Card translation | **Whole-card one-click translation** into a target language (default ZH-CN, set by language name or code page), preserves placeholders & formatting, runs on the local model — see "Card translation" below |
-| UI | Tavern-style dark theme + **6 hand-drawn scene themes** (tavern / bedroom / hotel / office / forest / city) + custom background, resizable modals, responsive layout |
+| Memory | User Persona injection + **auto conversation summarization (long-term memory, every-N configurable)** + 📌 key memories (manual / AI-extracted); recent dialogue always takes priority, never hijacks the story |
+| Card translation | **Whole-card one-click translation** into a target language (default ZH-CN, set by language name or code page), preserves placeholders & formatting, runs on the local model; **pre-translation report** (pending / already-target / native-skipped / empty) — see "Card translation" below |
+| UI | Tavern-style dark theme + **6 hand-drawn scene themes** (tavern / bedroom / hotel / office / forest / city) + **custom background upload**, resizable modals, responsive layout |
 | UI language | **Bilingual EN / 中文**, one global toggle top-right (cookie-persisted) |
-| Accounts | Register / login, change password from settings |
+| Accounts | Register / login, change password from settings; **user Persona** (name + description) |
 
 ---
 
@@ -78,7 +81,7 @@ The **v1.5.0 portable release** bundles everything you need — no PHP, no MySQL
 
 > Stop it with **`停止酒馆.bat`**.
 
-**What's inside:** PHP 8.3 runtime · MySQL 5.7 runtime · `tavern/` app code · an **empty character library** (your cards only — nothing pre-baked) · `启动酒馆.bat` / `停止酒馆.bat` · `README.txt`
+**What's inside:** PHP 8.3 runtime · MySQL 5.7 runtime · `tavern/` app code · `启动酒馆.bat` / `停止酒馆.bat` · `README.txt`
 
 ---
 
