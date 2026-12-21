@@ -23,6 +23,8 @@ A self-hosted, tavern-style AI roleplay chat site, compatible with the Character
 
 **Character card import fix.** Importing a character card (or saving/editing one) on a database created by `install.php` failed with `SQLSTATE[42S22] — unknown column 'source_card'`, because the install migration added `cover` / `intro` / `native_lang` but not `source_card` (the column the app reads and writes on every save). v1.5.1 adds `source_card` to the incremental column migration, so both fresh installs and upgraded databases work. If you are already on a v1.5.0 database, simply re-open `install.php` once — the new column is added automatically and your existing data is untouched.
 
+**World book save fix.** Saving a world book (worldinfo) failed with `TypeError: array_values(): Argument #1 ($array) must be of type array, string given`. The front-end sends `entries` as a JSON string, but the API treated it as a raw array before calling `array_values()`. v1.5.1 accepts `entries` as either a string or an array, decodes it, and falls back to an empty list on malformed input — so world books save correctly again.
+
 ### 🎴 What's new in v1.5.0
 
 **Fate Three-Lives (缘定三生) — AI card generation**: a new one-click "Fate" button on the Character panel rolls a random 8-direction seed (Fantasy / Sci-Fi / Wuxia / Modern / Cthulhu Horror / Historical / Post-Apocalyptic / Xianxia) with a random 1–5 digit number, then asks your **local model** to generate a full character card (name, description, personality, scenario, first message, example dialogue) in two stages. The drawn card shows the suit symbol + number + direction; click "Keep in Library" to import it into your character list, or "Discard" to roll again. **No cloud API, no paid service** — the entire card is written by the model you already have.
@@ -286,6 +288,8 @@ tavern/
 ### 🔧 v1.5.1 — 修复版
 
 **角色卡导入修复。** 通过 `install.php` 建的库，在导入（或保存 / 编辑）角色卡时会报 `SQLSTATE[42S22] — unknown column 'source_card'`：安装迁移补了 `cover` / `intro` / `native_lang` 三列，却漏了 `source_card`（程序每次存卡都要读写这一列）。v1.5.1 把 `source_card` 加进增量列迁移，全新安装与升级库都能正常工作。**已在 v1.5.0 库上的用户**：重新打开一次 `install.php` 即可，新列会自动补上，原有数据不受任何影响。
+
+**世界书保存修复。** 保存世界书时会报 `TypeError: array_values(): Argument #1 ($array) must be of type array, string given`。原因是前端把 `entries` 作为 JSON 字符串发送，而 API 端直接当数组传给 `array_values()` 导致类型不匹配。v1.5.1 让 `entries` 同时兼容字符串和数组两种格式，并对非法输入降级为空列表，世界书可以正常保存了。
 
 ### 🎴 v1.5.0 更新了什么
 

@@ -474,7 +474,14 @@ case 'wi_save': {
     $title = trim($b['title'] ?? '') ?: '未命名世界书';
     $charId = !empty($b['character_id']) ? (int)$b['character_id'] : null;
     $enabled = !empty($b['enabled']) ? 1 : 0;
-    $entries = json_encode(array_values($b['entries'] ?? []), JSON_UNESCAPED_UNICODE);
+    // entries 前端可能传 JSON 字符串或 array，统一成 array 再编码
+    $raw = $b['entries'] ?? [];
+    if (is_string($raw)) {
+        $decoded = json_decode($raw, true);
+        $raw = is_array($decoded) ? $decoded : [];
+    }
+    if (!is_array($raw)) { $raw = []; }
+    $entries = json_encode(array_values($raw), JSON_UNESCAPED_UNICODE);
     if ($id) {
         db()->prepare('UPDATE worldinfo SET title = ?, character_id = ?, enabled = ?, entries = ? WHERE id = ? AND user_id = ?')
             ->execute([$title, $charId, $enabled, $entries, $id, $uid]);
